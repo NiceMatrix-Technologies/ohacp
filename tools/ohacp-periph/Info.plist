@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-FileCopyrightText: 2026 NiceMatrix Technologies Inc. and the OHACP contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleIdentifier</key>
+	<string>org.ohacp.periph</string>
+	<key>CFBundleName</key>
+	<string>ohacp-periph</string>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>ohacp-periph emulates an OHACP earphone as a Bluetooth LE peripheral.</string>
+</dict>
+</plist>

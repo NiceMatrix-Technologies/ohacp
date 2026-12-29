@@ -1,0 +1,90 @@
+# SPDX-FileCopyrightText: 2026 NiceMatrix Technologies Inc. and the OHACP contributors
+# SPDX-License-Identifier: Apache-2.0
+# Host build and tests on Linux and macOS, checks, fuzzing: every push to main and every pull request.
+# Firmware cross-builds are added with the firmware core.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-test:
+    name: ${{ matrix.os }} / ${{ matrix.cc }}${{ matrix.sanitize == 'ON' && ' / sanitizers' || '' }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, cc: gcc, sanitize: "OFF" }
+          - { os: ubuntu-latest, cc: clang, sanitize: "ON" }
+          - { os: macos-latest, cc: clang, sanitize: "OFF" }
+    env:
+      CC: ${{ matrix.cc }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug -DOHACP_SANITIZE=${{ matrix.sanitize }}
+      - name: Build
+        run: cmake --build build --parallel
+      - name: Test
+        run: ctest --test-dir build --output-on-failure
+
+  version-tools:
+    name: version hooks self-test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: bash tools/version/test_check_version_commit.sh
+      - run: bash tools/version/test_hooks.sh
+
+  license-headers:
+    name: SPDX license headers
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: bash tools/ci/check_spdx.sh
+
+  spec-sync:
+    name: registry and vectors in sync
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: python3 tools/codegen/gen_registry.py --check
+      - run: python3 tools/codegen/check_registry_docs.py
+      - run: python3 tools/ci/check_vector_sync.py
+
+  fuzz:
+    name: libFuzzer (60 s per target)
+    runs-on: ubuntu-latest
+    env:
+      CC: clang
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: cmake -S . -B build -DOHACP_FUZZ=ON -DOHACP_SANITIZE=ON -DCMAKE_BUILD_TYPE=Debug
+      - run: cmake --build build --parallel
+      - name: Run fuzz targets
+        run: |
+          for t in proto/ohacp_fuzz_messages proto/ohacp_fuzz_link codec/ohacp_fuzz_adpcm firmware/ohacp_fuzz_dev firmware/ohacp_fuzz_dev_rec firmware/ohacp_fuzz_dev_anc dsp/ohacp_fuzz_nr dsp/ohacp_fuzz_anc; do
+            build/$t -max_total_time=60 -max_len=512
+          done
+
+  dco:
+    name: DCO sign-off
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: bash tools/ci/check_dco.sh "${{ github.event.pull_request.base.sha }}" "${{ github.event.pull_request.head.sha }}"

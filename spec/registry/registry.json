@@ -1,0 +1,131 @@
+{
+  "_comment": "Machine-readable OHACP protocol registry (protocol 1.0 draft). Source of generated constants. Keep in sync with spec/zh/07-registry.md and spec/en/07-registry.md (checked by tools/codegen/check_registry_docs.py).",
+  "uuids": {
+    "SERVICE": "1dd20001-b28e-4d94-972b-e9266f2e83ca",
+    "INFO": "1dd20002-b28e-4d94-972b-e9266f2e83ca",
+    "RX": "1dd20003-b28e-4d94-972b-e9266f2e83ca",
+    "TX": "1dd20004-b28e-4d94-972b-e9266f2e83ca"
+  },
+  "groups": [
+    {"name": "channel", "prefix": "OHACP_CH_", "doc": "7.2", "items": [
+      ["CONTROL", 0], ["LIVE", 1], ["BULK", 2]]},
+    {"name": "opcode", "prefix": "OHACP_OP_", "doc": "7.3", "hex": true, "items": [
+      ["HELLO", 1], ["GET_CAPABILITIES", 2], ["GET_STATUS", 3],
+      ["BIND_REQUEST", 16], ["AUTH_CHALLENGE", 17], ["AUTH_PROVE", 18], ["UNBIND", 19], ["END_SESSION", 20], ["GRANT_ACCESS", 21],
+      ["START_RECORDING", 32], ["STOP_RECORDING", 33], ["SET_STREAM_CONFIG", 34], ["SET_CAPTURE_POLICY", 35], ["TIME_SYNC", 36],
+      ["ACK_COMMIT", 48], ["LIST_RECORDINGS", 49], ["GET_RECORDING_INFO", 50], ["FETCH", 51], ["FETCH_CANCEL", 52], ["DELETE_RECORDING", 53],
+      ["ACQUIRE_CONTROL", 64], ["RELEASE_CONTROL", 65], ["GET_RECORDING_NOTICE", 80], ["SET_RECORDING_NOTICE", 81], ["WRITE_NOTICE_AUDIO", 82],
+      ["GET_NOISE_CONTROL", 96], ["SET_NOISE_CONTROL", 97], ["ANC_MEASURE", 98], ["ANC_LOAD", 99],
+      ["GET_SETTINGS", 112], ["SET_SETTING", 113], ["DEVICE_ACTION", 114],
+      ["VENDOR", 127]]},
+    {"name": "event", "prefix": "OHACP_EV_", "doc": "7.4", "hex": true, "items": [
+      ["CALL_STATE", 128], ["RECORDING_STATE", 129], ["SEGMENT_STARTED", 130], ["SEGMENT_ENDED", 131],
+      ["BUFFER_STATE", 132], ["STORAGE_STATE", 133], ["FETCH_DONE", 134], ["BIND_RESULT", 135],
+      ["CONTROL_CHANGED", 136], ["SESSION_ENDED", 137], ["NOISE_STATE", 138], ["NOTICE_STATE", 139], ["CALL_NUMBER", 140], ["SETTING_CHANGED", 141], ["DEVICE_STATE", 142], ["CAPTURE_POLICY", 143],
+      ["VENDOR_EVENT", 254]]},
+    {"name": "tlv", "prefix": "OHACP_TLV_", "doc": "7.5", "hex": true, "items": [
+      ["CLIENT_NAME", 1], ["MODEL", 2], ["FW_VERSION", 3], ["SDK_VERSION", 4], ["VENDOR_ID", 5], ["CHIP", 6],
+      ["CODEC_CAP", 7], ["BUFFER_CAP", 8], ["BIND_SLOTS", 9], ["TIER", 10], ["LINK_BUDGET", 11], ["NOISE_CAP", 12], ["NOTICE_CAP", 13],
+      ["SETTING_CAP", 14], ["ACTION_CAP", 15],
+      ["CALL_STATE", 16], ["RECORDING_STATE", 17], ["BUFFER_STATE", 18], ["STORAGE_FREE", 19], ["BATTERY", 20], ["CONTROLLER", 21], ["STORAGE_LOST", 22], ["DEVICE_STATE", 23], ["CAPTURE_POLICY", 24], ["BRAND", 25],
+      ["ACK_RANGE", 32], ["RETAINED", 33], ["CALL_NUMBER", 34]]},
+    {"name": "status", "prefix": "OHACP_ST_", "doc": "7.6", "hex": true, "items": [
+      ["OK", 0], ["ACCEPTED", 1],
+      ["UNKNOWN_OPCODE", 16], ["INVALID_PARAM", 17], ["UNSUPPORTED", 18], ["UNSUPPORTED_VERSION", 19], ["BAD_STATE", 20],
+      ["BUSY", 21], ["NO_RESOURCES", 22], ["NO_SUPPORTED_CONFIG", 23],
+      ["NOT_AUTHENTICATED", 32], ["NOT_PERMITTED", 33], ["AUTH_FAILED", 34], ["BIND_REJECTED", 35], ["NO_BINDING_SLOT", 36],
+      ["NOT_FOUND", 48], ["STORAGE_FULL", 49], ["CAPTURE_UNAVAILABLE", 50], ["CONTROLLED_BY_OTHER", 51], ["CANCELLED", 52],
+      ["INTERNAL_ERROR", 127]]},
+    {"name": "feature bit", "prefix": "OHACP_FEAT_", "doc": "7.7", "bits": true, "items": [
+      ["CALL_UPLINK", 0], ["CALL_DOWNLINK", 1], ["CALL_DUAL", 2], ["CALL_MIX", 3], ["AMBIENT", 4], ["SPOOL", 5],
+      ["OFFLINE", 6], ["AUTO_CAPTURE", 7], ["TIME_ANCHOR", 8], ["COC", 9], ["MULTI_SESSION", 10], ["SPOOL_VOLATILE", 11], ["CALL_NUMBER", 12], ["SETTINGS", 13], ["DEVICE_STATE", 14],
+      ["NOISE_CONTROL", 18], ["ANC_DEBUG", 19], ["RECORDING_NOTICE", 20]]},
+    {"name": "permission bit", "prefix": "OHACP_PERM_", "bits": true, "items": [
+      ["RECORD", 0], ["STORAGE", 1], ["CONFIGURE", 2], ["ADMIN", 3]]},
+    {"name": "codec", "prefix": "OHACP_CODEC_", "doc": "7.9", "hex": true, "items": [
+      ["PCM", 1], ["IMA_ADPCM", 2], ["MSBC", 3], ["CVSD", 4], ["OPUS", 5], ["SPEEX", 6], ["LC3", 7]]},
+    {"name": "sample rate code", "prefix": "OHACP_RATE_", "items": [
+      ["8000", 0], ["12000", 1], ["16000", 2], ["24000", 3], ["32000", 4], ["48000", 5]]},
+    {"name": "track layout", "prefix": "OHACP_LAYOUT_", "doc": "7.11", "items": [
+      ["UPLINK", 0], ["DOWNLINK", 1], ["DUAL", 2], ["MIX", 3], ["AMBIENT", 4], ["ANC_MEASURE", 5]]},
+    {"name": "audio source", "prefix": "OHACP_SOURCE_", "items": [
+      ["UPLINK", 1], ["DOWNLINK", 2], ["MIX", 3], ["AMBIENT", 4], ["REF_MIC", 5], ["ERR_MIC", 6]]},
+    {"name": "frame duration code", "prefix": "OHACP_DUR_", "items": [
+      ["7_5MS", 0], ["10MS", 1], ["20MS", 2], ["40MS", 3], ["60MS", 4]]},
+    {"name": "retention", "prefix": "OHACP_RETAIN_", "items": [
+      ["LIVE", 0], ["SPOOL", 1], ["ARCHIVE", 2]]},
+    {"name": "audio message kind", "prefix": "OHACP_KIND_", "items": [
+      ["FRAMES", 0], ["GAP", 1], ["SILENCE", 2], ["META", 3]]},
+    {"name": "meta subtype", "prefix": "OHACP_META_", "items": [
+      ["POSITION", 0], ["TIME_ANCHOR", 1]]},
+    {"name": "silence reason", "prefix": "OHACP_SILENCE_", "items": [
+      ["DETECTED", 0], ["MIC_MUTED", 1]]},
+    {"name": "gap reason", "prefix": "OHACP_GAP_", "doc": "7.12", "items": [
+      ["UNKNOWN", 0], ["OVERFLOW", 1], ["LINK", 2], ["CONGESTION", 3], ["CAPTURE_ERROR", 4], ["TWS_SWITCH", 5],
+      ["PAUSED", 6], ["STORAGE_FULL", 7], ["SOURCE_LOSS", 8], ["NOT_RETAINED", 9]]},
+    {"name": "segment start reason", "prefix": "OHACP_SEGSTART_", "doc": "7.13", "items": [
+      ["RECORDING_START", 0], ["CALL_START", 1], ["DOWNGRADE", 2], ["CLIENT_REQUEST", 3], ["ROUTE_RETURN", 4],
+      ["SCO_CODEC_CHANGE", 5], ["TWS_SWITCH", 6], ["DEVICE_RESTART", 7]]},
+    {"name": "segment end reason", "prefix": "OHACP_SEGEND_", "doc": "7.14", "items": [
+      ["RECORDING_STOP", 0], ["CALL_END", 1], ["CONFIG_CHANGE", 2], ["ROUTE_AWAY", 3], ["SCO_CODEC_CHANGE", 4],
+      ["CAPTURE_LOST", 5], ["TWS_SWITCH", 6], ["STORAGE_FULL", 7], ["POWER", 8]]},
+    {"name": "recording state reason", "prefix": "OHACP_RECREASON_", "doc": "7.15", "items": [
+      ["CLIENT", 0], ["CALL_START", 1], ["CALL_END", 2], ["AUTO_POLICY", 3], ["STORAGE_FULL", 4],
+      ["NO_CONTROLLER_TIMEOUT", 5], ["POWER", 6], ["ERROR", 7], ["DEVICE_LOCAL", 8]]},
+    {"name": "recording state", "prefix": "OHACP_RECSTATE_", "items": [
+      ["STOPPED", 0], ["ARMED", 1], ["CAPTURING", 2], ["PAUSED", 3]]},
+    {"name": "call state", "prefix": "OHACP_CALL_", "items": [
+      ["IDLE", 0], ["INCOMING", 1], ["OUTGOING", 2], ["ACTIVE", 3], ["HELD", 4]]},
+    {"name": "call direction", "prefix": "OHACP_CALLDIR_", "items": [
+      ["UNKNOWN", 0], ["INCOMING", 1], ["OUTGOING", 2]]},
+    {"name": "call audio route", "prefix": "OHACP_ROUTE_", "items": [
+      ["NONE", 0], ["DEVICE", 1], ["OTHER", 2]]},
+    {"name": "call codec", "prefix": "OHACP_SCO_", "items": [
+      ["UNKNOWN", 0], ["CVSD", 1], ["MSBC", 2], ["LC3_SWB", 3], ["LE_AUDIO_LC3", 4]]},
+    {"name": "session end reason", "prefix": "OHACP_SESSEND_", "items": [
+      ["CLIENT", 0], ["AUTH_FAILURES", 1], ["UNBOUND", 2], ["REPLACED", 3]]},
+    {"name": "setting", "prefix": "OHACP_SET_", "doc": "7.16", "items": [
+      ["EQ_PRESET", 1], ["EQ_CUSTOM", 2], ["KEYS", 3], ["WEAR_DETECTION", 4], ["LOW_LATENCY", 5], ["MULTIPOINT", 6],
+      ["AUTO_OFF", 7], ["PROMPT_VOLUME", 8], ["PROMPT_LANGUAGE", 9], ["NAME", 10]]},
+    {"name": "equalizer preset", "prefix": "OHACP_EQ_", "doc": "7.17", "items": [
+      ["DEFAULT", 0], ["BASS", 1], ["TREBLE", 2], ["VOCAL", 3], ["POP", 4], ["ROCK", 5], ["CLASSICAL", 6], ["JAZZ", 7],
+      ["ELECTRONIC", 8], ["CUSTOM", 255]]},
+    {"name": "gesture bit", "prefix": "OHACP_GESTURE_", "doc": "7.18", "bits": true, "items": [
+      ["TAP", 0], ["DOUBLE_TAP", 1], ["TRIPLE_TAP", 2], ["LONG_PRESS", 3], ["SWIPE_UP", 4], ["SWIPE_DOWN", 5]]},
+    {"name": "key function", "prefix": "OHACP_KEY_", "doc": "7.19", "items": [
+      ["NONE", 0], ["PLAY_PAUSE", 1], ["NEXT", 2], ["PREVIOUS", 3], ["VOLUME_UP", 4], ["VOLUME_DOWN", 5], ["ASSISTANT", 6],
+      ["LISTEN_MODE", 7], ["LOW_LATENCY", 8], ["RECORD", 9]]},
+    {"name": "device action", "prefix": "OHACP_ACTION_", "doc": "7.20", "items": [
+      ["FIND", 1], ["FACTORY_RESET", 2]]},
+    {"name": "device part bit", "prefix": "OHACP_PART_", "bits": true, "items": [
+      ["LEFT", 0], ["RIGHT", 1], ["CASE", 2]]},
+    {"name": "device part state bit", "prefix": "OHACP_PARTSTATE_", "bits": true, "items": [
+      ["CHARGING", 0], ["WORN", 1], ["IN_CASE", 2]]},
+    {"name": "Info flag bit", "prefix": "OHACP_INFO_FLAG_", "bits": true, "items": [
+      ["DEV_MODE", 0], ["COC", 1]]},
+    {"name": "Info component", "prefix": "OHACP_COMPONENT_", "items": [
+      ["SINGLE", 0], ["LEFT", 1], ["RIGHT", 2], ["CASE", 3]]},
+    {"name": "track descriptor flag bit", "prefix": "OHACP_TRACK_FLAG_", "bits": true, "items": [
+      ["ENCRYPTED", 0], ["PASSTHROUGH", 1], ["ANCHOR_VALID", 2]]},
+    {"name": "CODEC_CAP flag bit", "prefix": "OHACP_CODEC_FLAG_", "bits": true, "items": [
+      ["PASSTHROUGH", 0]]},
+    {"name": "capability tier", "prefix": "OHACP_TIER_", "items": [
+      ["NANO", 0], ["LITE", 1], ["STANDARD", 2], ["PRO", 3]]},
+    {"name": "listen mode", "prefix": "OHACP_LISTEN_", "items": [
+      ["OFF", 0], ["ANC", 1], ["TRANSPARENCY", 2]]},
+    {"name": "NOISE_CAP mode bit", "prefix": "OHACP_NOISECAP_", "bits": true, "items": [
+      ["ANC", 0], ["TRANSPARENCY", 1], ["UPLINK_NR", 2]]},
+    {"name": "NOISE_STATE flag bit", "prefix": "OHACP_NOISEFLAG_", "bits": true, "items": [
+      ["UPLINK_NR_STOPPED", 0], ["ANC_STOPPED", 1]]},
+    {"name": "ANC_MEASURE stimulus", "prefix": "OHACP_STIMULUS_", "items": [
+      ["SILENT", 0], ["SWEEP", 1]]},
+    {"name": "ANC_MEASURE flag bit", "prefix": "OHACP_MEASUREFLAG_", "bits": true, "items": [
+      ["KEEP_LISTENING", 0]]},
+    {"name": "NOTICE_CAP flag bit", "prefix": "OHACP_NOTICECAP_", "bits": true, "items": [
+      ["UPLINK", 0], ["LOCAL", 1], ["WRITABLE", 2]]},
+    {"name": "notice state flag bit", "prefix": "OHACP_NOTICEFLAG_", "bits": true, "items": [
+      ["BUILTIN", 0]]},
+    {"name": "notice result", "prefix": "OHACP_NOTICE_", "items": [
+      ["PLAYED", 0], ["LOCAL_ONLY", 1], ["NO_AUDIO", 2], ["UNAVAILABLE", 3], ["INCOMPLETE", 4]]}
+  ]
+}

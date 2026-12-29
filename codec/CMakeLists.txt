@@ -1,0 +1,38 @@
+# SPDX-FileCopyrightText: 2026 NiceMatrix Technologies Inc. and the OHACP contributors
+# SPDX-License-Identifier: Apache-2.0
+# codec: portable audio codecs shared by the earphone firmware (encoders) and the phone (decoders).
+add_library(ohacp_codec STATIC src/ohacp_adpcm.c src/ohacp_cvsd.c)
+target_include_directories(ohacp_codec PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+target_link_libraries(ohacp_codec PUBLIC ohacp_proto)
+ohacp_apply_flags(ohacp_codec)
+
+if(OHACP_BUILD_TESTS)
+  add_executable(ohacp_codec_test_adpcm tests/test_adpcm.c)
+  target_link_libraries(ohacp_codec_test_adpcm PRIVATE ohacp_codec ohacp_test_support)
+  if(NOT WIN32)
+    target_link_libraries(ohacp_codec_test_adpcm PRIVATE m)
+  endif()
+  ohacp_apply_flags(ohacp_codec_test_adpcm)
+  add_test(NAME codec_adpcm COMMAND ohacp_codec_test_adpcm)
+
+  add_executable(ohacp_codec_test_cvsd tests/test_cvsd.c)
+  target_link_libraries(ohacp_codec_test_cvsd PRIVATE ohacp_codec ohacp_test_support)
+  if(NOT WIN32)
+    target_link_libraries(ohacp_codec_test_cvsd PRIVATE m)
+  endif()
+  ohacp_apply_flags(ohacp_codec_test_cvsd)
+  add_test(NAME codec_cvsd COMMAND ohacp_codec_test_cvsd)
+
+  foreach(f adpcm cvsd)
+    if(OHACP_FUZZ)
+      add_executable(ohacp_fuzz_${f} fuzz/fuzz_${f}.c)
+      target_compile_options(ohacp_fuzz_${f} PRIVATE -fsanitize=fuzzer)
+      target_link_options(ohacp_fuzz_${f} PRIVATE -fsanitize=fuzzer)
+    else()
+      add_executable(ohacp_fuzz_${f} fuzz/fuzz_${f}.c ${PROJECT_SOURCE_DIR}/tests/support/fuzz_standalone.c)
+      add_test(NAME codec_fuzz_${f} COMMAND ohacp_fuzz_${f} 200000)
+    endif()
+    target_link_libraries(ohacp_fuzz_${f} PRIVATE ohacp_codec)
+    ohacp_apply_flags(ohacp_fuzz_${f})
+  endforeach()
+endif()

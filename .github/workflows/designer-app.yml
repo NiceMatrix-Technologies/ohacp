@@ -1,0 +1,47 @@
+# SPDX-FileCopyrightText: 2026 NiceMatrix Technologies Inc. and the OHACP contributors
+# SPDX-License-Identifier: Apache-2.0
+# The desktop app of OpenANC Designer on Windows and macOS: analysis, tests, release build. When something it is
+# made of changes, and by hand (gh workflow run designer-app.yml).
+name: OpenANC Designer app
+
+on:
+  push:
+    branches: [main]
+    paths: &paths ["tools/openanc-designer/**", "dsp/**", ".fvmrc", ".github/workflows/designer-app.yml"]
+  pull_request:
+    paths: *paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: designer-app-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  designer-app:
+    name: OpenANC Designer app / ${{ matrix.target }}
+    runs-on: ${{ matrix.target }}-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [windows, macos]
+    defaults:
+      run:
+        shell: bash
+        working-directory: tools/openanc-designer/app
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Flutter of .fvmrc
+        run: |
+          version=$(sed -n 's/.*"flutter" *: *"\([^"]*\)".*/\1/p' ../../../.fvmrc)
+          git clone -q --depth 1 -b "$version" https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          bin="$RUNNER_TEMP/flutter/bin"
+          if command -v cygpath >/dev/null; then bin=$(cygpath -w "$bin"); fi
+          echo "$bin" >> "$GITHUB_PATH"
+      - run: flutter pub get
+      - run: dart run slang && git diff --exit-code lib/i18n
+      - run: flutter analyze
+      - run: flutter test
+      - run: flutter build ${{ matrix.target }} --release

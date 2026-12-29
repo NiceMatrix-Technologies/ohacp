@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 NiceMatrix Technologies Inc. and the OHACP contributors
+# SPDX-License-Identifier: Apache-2.0
+# Bumps the patch of every changed series and stages it. Enable once per clone: tools/version/install_hooks.sh
+exec "$(git rev-parse --show-toplevel)/tools/version/auto_bump.sh"

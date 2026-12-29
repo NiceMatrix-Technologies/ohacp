@@ -1,0 +1,23 @@
+{
+  "name": "lite",
+  "comment": "Example resources of the Lite tier: not a specific chip. PCM capture, no flash for audio.",
+  "arch": "rv32imc",
+  "code_kib": 32,
+  "ram_kib": 16,
+  "flash_audio_kib": 0,
+  "flash_sector_kib": 4,
+  "hw_aes": true,
+  "capture": {
+    "uplink": true,
+    "downlink": true,
+    "dual": true,
+    "mix": true,
+    "pcm": true
+  },
+  "capture_timestamps": true,
+  "settings_store": false,
+  "hfp_number": false,
+  "chip_anc": false,
+  "uplink_pcm": false,
+  "downlink_pcm": false
+}

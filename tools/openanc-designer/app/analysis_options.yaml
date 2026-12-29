@@ -1,0 +1,14 @@
+# SPDX-FileCopyrightText: 2026 NiceMatrix Technologies Inc. and the OHACP contributors
+# SPDX-License-Identifier: Apache-2.0
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  exclude:
+    - lib/i18n/strings*.g.dart
+    - build/**
+    - windows/**
+    - macos/**
+
+formatter:
+  page_width: 120
+  trailing_commas: preserve

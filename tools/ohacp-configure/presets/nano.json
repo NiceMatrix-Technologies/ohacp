@@ -1,0 +1,23 @@
+{
+  "name": "nano",
+  "comment": "Example resources of the Nano tier (ADR-0011): not a specific chip. Forwards the call codec's frames, chip AES.",
+  "arch": "cortex-m0plus",
+  "code_kib": 18,
+  "ram_kib": 5,
+  "flash_audio_kib": 0,
+  "flash_sector_kib": 4,
+  "hw_aes": true,
+  "capture": {
+    "uplink": true,
+    "downlink": true,
+    "dual": true,
+    "mix": false,
+    "pcm": false
+  },
+  "capture_timestamps": false,
+  "settings_store": false,
+  "hfp_number": false,
+  "chip_anc": false,
+  "uplink_pcm": false,
+  "downlink_pcm": false
+}

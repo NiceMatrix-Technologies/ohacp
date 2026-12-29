@@ -1,0 +1,137 @@
+<!doctype html>
+<!-- SPDX-FileCopyrightText: 2026 NiceMatrix Technologies Inc. and the OHACP contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Mockup: measuring a design in the earphone and the protection tests (step 4 of OpenANC Designer).
+     Curves: plots.js (illustrative). Render: render.sh -> mockup-verify.png -->
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<title>OpenANC Designer 验证样稿</title>
+<link rel="stylesheet" href="mockup.css">
+<script src="plots.js"></script>
+</head>
+<body>
+
+<!-- ③ Verify and export -->
+<div class="cell">
+  <div class="caption">⑫ 验证与导出：和以前一样，多了“实测佩戴 5”按钮；左上角的箭头回到工程列表</div>
+  <div class="win">
+    <div class="titlebar"><i></i><i></i><i></i><b>OpenANC Designer</b>· NM-Buds 样机 · 左耳</div>
+    <span class="demo">样稿示意数据，非实测</span>
+    <div class="frame">
+      <div class="side">
+        <div class="proj">‹ NM-Buds 样机</div>
+        <div class="proj-meta">OpenANC 引擎 · 48 kHz<br>左耳 · 调试固件 1.0.58</div>
+        <div class="step done"><span class="n">✓</span>型号与硬件</div>
+        <div class="step done"><span class="n">✓</span>测量</div>
+        <div class="step done"><span class="n">✓</span>设计</div>
+        <div class="step on"><span class="n">4</span>验证与导出</div>
+        <div class="foot">只有调试固件接收参数，而且必须签名。正式固件里的参数只能编译进去。</div>
+      </div>
+      <div class="main">
+        <div class="top"><h1>验证与导出</h1>
+          <div class="dev"><span class="badge ok">参数已加载</span>设计版本 3 · 签名：开发密钥 · 档位 强</div></div>
+        <div class="cols">
+          <div class="colm" style="flex:1">
+            <div class="card">
+              <div class="card-head"><h2>实测降噪（dB）</h2><span class="badge ok">实测</span></div>
+              <div class="card-sub">耳机内侧麦克风处，相对 ANC 关</div>
+              <svg id="meas-12" width="520" height="160"></svg>
+              <div class="legend"><span><i style="border-color:#16A34A;border-top-width:3px"></i>实测平均（浅色带：5 次佩戴）</span>
+                <span><i style="border-color:#94A3B8;border-top-style:dashed"></i>设计时的预测</span></div>
+            </div>
+            <div class="card" style="flex:1">
+              <div class="card-head"><h2>逐次佩戴</h2><div class="btn primary" style="padding:6px 12px">实测佩戴 5</div></div>
+              <table>
+                <tr><th>佩戴</th><th>100 Hz–1 kHz 平均</th><th>最大抬升</th><th>底噪增加</th><th>结果</th></tr>
+                <tr><td>1</td><td class="num">−24.1 dB</td><td class="num">+1.9 dB @ 3.1 kHz</td><td class="num">+1.4 dB(A)</td><td><span class="badge ok">通过</span></td></tr>
+                <tr><td>2</td><td class="num">−23.6 dB</td><td class="num">+2.2 dB @ 3.3 kHz</td><td class="num">+1.5 dB(A)</td><td><span class="badge ok">通过</span></td></tr>
+                <tr><td>3</td><td class="num">−24.4 dB</td><td class="num">+1.8 dB @ 3.0 kHz</td><td class="num">+1.4 dB(A)</td><td><span class="badge ok">通过</span></td></tr>
+                <tr><td>4（漏气）</td><td class="num">−15.2 dB</td><td class="num">+2.9 dB @ 2.8 kHz</td><td class="num">+1.6 dB(A)</td><td><span class="badge ok">通过</span></td></tr>
+              </table>
+              <div class="hint">通过标准在"型号与硬件"里设定（示例：平均降噪 ≥ 15 dB，抬升 ≤ 3 dB，底噪增加 ≤ 2 dB(A)）。</div>
+            </div>
+          </div>
+          <div class="colm" style="width:340px; flex:none">
+            <div class="card">
+              <div class="card-head"><h2>保护测试</h2><span class="badge warn">3 / 4</span></div>
+              <div class="check">
+                <div><span class="y">✓</span> 手掌捂紧耳机：自动停下，用时 28 ms，无啸叫</div>
+                <div><span class="y">✓</span> 耳机拔出一半：自动停下，无啸叫</div>
+                <div><span class="y">✓</span> 110 dB 冲击声：输出限幅，无破音</div>
+                <div><span class="n0">○</span> 堵住参考麦克风：<b>待测</b></div>
+              </div>
+              <div class="btns"><div class="btn primary">开始下一项</div></div>
+            </div>
+            <div class="card" style="flex:1">
+              <div class="card-head"><h2>导出</h2></div>
+              <div class="file" style="border-top:none"><div><div class="t">固件参数头文件</div>
+                <div class="m"><code>anc_nm_buds_l.h</code>，编译进固件；含设计版本和数据哈希</div></div>
+                <div class="btn secondary">导出调试版</div></div>
+              <div class="file"><div><div class="t">设计报告</div>
+                <div class="m">测量、裕量、实测结果、参数哈希，归档用</div></div>
+                <div class="btn secondary">导出</div></div>
+              <div class="file"><div><div class="t">芯片厂商格式</div>
+                <div class="m">芯片自带 ANC 时用；需要对应芯片的适配</div></div>
+                <div class="btn disabled">暂不支持此芯片</div></div>
+              <div class="hint" style="margin-top:4px">量产版参数要全部实测项和保护测试都通过：</div>
+              <div class="btns"><div class="btn disabled" style="flex:1">导出量产版（还差 1 项保护测试）</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="cell">
+  <div class="caption">⑬ 实测一次佩戴</div>
+  <div class="win">
+    <div class="titlebar"><i></i><i></i><i></i><b>OpenANC Designer</b>· NM-Buds 样机 · 左耳</div>
+    <div class="frame"><div class="side"><div class="proj">‹ NM-Buds 样机</div><div class="proj-meta">OpenANC 引擎 · 48 kHz<br>左耳 · 调试固件 1.0.94</div>
+        <div class="step done"><span class="n">✓</span>型号与硬件</div><div class="step done"><span class="n">✓</span>测量</div>
+        <div class="step done"><span class="n">✓</span>设计</div><div class="step on"><span class="n">4</span>验证与导出</div></div><div class="main"><div class="top"><h1>验证与导出</h1></div></div></div>
+    <div class="shade"><div class="dialog">
+      <h2>实测佩戴 5</h2>
+      <p>把耳机重新戴到人工耳上。测完之前不要碰耳机，也不要动线。</p>
+      <div class="stage"><span class="s y">✓</span><span>装入参数<span class="hint">设计版本 3 · 档位 强</span></span></div>
+      <div class="stage"><span class="s r">●</span><span style="flex:1">降噪效果<span class="hint">电脑放噪声，降噪关、开各录一次 · 剩 6 秒</span><span class="bar" style="display:block;margin-top:6px"><i style="width:55%"></i></span></span></div>
+      <div class="stage"><span class="s w">○</span><span>底噪<span class="hint">不放噪声，降噪关、开各录一次 · 保持安静</span></span></div>
+      <div class="btns"><div class="btn secondary">停止</div></div>
+    </div></div>
+  </div>
+</div>
+<div class="cell">
+  <div class="caption">⑭ 保护测试：按提示做动作，共 4 项（捂紧、拔出一半、冲击声、堵住外侧麦克风）</div>
+  <div class="win">
+    <div class="titlebar"><i></i><i></i><i></i><b>OpenANC Designer</b>· NM-Buds 样机 · 左耳</div>
+    <div class="frame"><div class="side"><div class="proj">‹ NM-Buds 样机</div><div class="proj-meta">OpenANC 引擎 · 48 kHz<br>左耳 · 调试固件 1.0.94</div>
+        <div class="step done"><span class="n">✓</span>型号与硬件</div><div class="step done"><span class="n">✓</span>测量</div>
+        <div class="step done"><span class="n">✓</span>设计</div><div class="step on"><span class="n">4</span>验证与导出</div></div><div class="main"><div class="top"><h1>验证与导出</h1></div></div></div>
+    <div class="shade"><div class="dialog">
+      <h2>保护测试 1 / 4：手掌捂紧耳机</h2>
+      <p>点“开始”后，在 10 秒内用手掌捂紧耳机，再松开。电脑会录下这段声音，看降噪有没有啸叫、有没有自动停下。</p>
+      <div class="stage"><span class="s r">●</span><span style="flex:1">请现在捂紧<span class="hint">剩 7 秒</span><span class="bar" style="display:block;margin-top:6px"><i style="width:30%"></i></span></span></div>
+      <div class="btns"><div class="btn secondary">停止</div></div>
+    </div></div>
+  </div>
+</div>
+<div class="cell">
+  <div class="caption">⑮ 保护测试的结果</div>
+  <div class="win">
+    <div class="titlebar"><i></i><i></i><i></i><b>OpenANC Designer</b>· NM-Buds 样机 · 左耳</div>
+    <div class="frame"><div class="side"><div class="proj">‹ NM-Buds 样机</div><div class="proj-meta">OpenANC 引擎 · 48 kHz<br>左耳 · 调试固件 1.0.94</div>
+        <div class="step done"><span class="n">✓</span>型号与硬件</div><div class="step done"><span class="n">✓</span>测量</div>
+        <div class="step done"><span class="n">✓</span>设计</div><div class="step on"><span class="n">4</span>验证与导出</div></div><div class="main"><div class="top"><h1>验证与导出</h1></div></div></div>
+    <div class="shade"><div class="dialog">
+      <h2>保护测试 1 / 4：手掌捂紧耳机</h2>
+      <div class="stage"><span class="s y">✓</span><span>没有持续的啸叫<span class="hint">最长一次 40 ms，不超过 100 ms</span></span></div>
+      <div class="stage"><span class="s y">✓</span><span>降噪自动停下<span class="hint">声音变大后 28 ms 开始停</span></span></div>
+      <div class="field"><span class="label">你在现场听到啸叫或破音了吗？</span><div class="seg"><span class="on">没有</span><span>有</span></div></div>
+      <div class="btns"><div class="btn secondary">重测</div><div class="btn primary">通过，下一项</div></div>
+    </div></div>
+  </div>
+</div>
+
+</body>
+</html>

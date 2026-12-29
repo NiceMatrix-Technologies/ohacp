@@ -1,0 +1,23 @@
+{
+  "name": "pro",
+  "comment": "Example resources of the Pro tier: not a specific chip. Large RAM and flash.",
+  "arch": "cortex-m4",
+  "code_kib": 96,
+  "ram_kib": 96,
+  "flash_audio_kib": 4096,
+  "flash_sector_kib": 4,
+  "hw_aes": true,
+  "capture": {
+    "uplink": true,
+    "downlink": true,
+    "dual": true,
+    "mix": true,
+    "pcm": true
+  },
+  "capture_timestamps": true,
+  "settings_store": true,
+  "hfp_number": true,
+  "chip_anc": true,
+  "uplink_pcm": true,
+  "downlink_pcm": true
+}

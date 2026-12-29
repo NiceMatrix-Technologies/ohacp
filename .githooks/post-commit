@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 NiceMatrix Technologies Inc. and the OHACP contributors
+# SPDX-License-Identifier: Apache-2.0
+# Keeps the index in sync with the bumped version files; commits are not tagged (ADR-0006).
+exec "$(git rev-parse --show-toplevel)/tools/version/sync_index.sh"

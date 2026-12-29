@@ -1,0 +1,20 @@
+# third_party — 第三方代码
+
+每个第三方组件一个子目录，保留原始许可证与版权声明，并在本文件登记名称、版本、来源和许可证。引入前需评审许可证与专利风险：只接受与 Apache-2.0 兼容的许可证（如 Apache-2.0、BSD、MIT、Zlib），不接受 GPL / LGPL 等会约束量产固件的许可证。
+
+固件和协议代码里没有第三方源码。唯一的例外是桌面工具的工程模板，见下。
+
+## 桌面工具用到的软件包
+
+只用于 `tools/openanc-designer/app`（在电脑上运行，不进固件），由 `pubspec.lock` 锁定版本，不复制源码：
+
+| 软件包 | 用途 | 许可证 |
+|---|---|---|
+| Flutter、`material_ui`、`file_selector`、`path`、`markdown`、`ffi`、`hooks`、`code_assets`、`native_toolchain_c` | 界面、选择文件、编译和调用 C 核心 | BSD-3-Clause |
+| `slang`、`slang_flutter` | 多语言文字 | MIT |
+
+`tools/openanc-designer/app/macos/` 和 `windows/`（包括应用图标）由 `flutter create` 生成，改动很少，保留 Flutter 的许可证：[`flutter/LICENSE`](flutter/LICENSE)（BSD-3-Clause，Copyright 2014 The Flutter Authors）。
+
+## Python 工具用到的软件包
+
+`tools/conformance` 和 `tools/openanc-designer/device` 连接真耳机时需要 [`bleak`](https://github.com/hbldh/bleak)（MIT），由使用者自己安装，不在本仓库里。其余只用 Python 标准库。

@@ -1,0 +1,136 @@
+{
+  "comment": "Feature catalog of the firmware (ADR-0012), read by tools/ohacp-configure. core = what every build keeps (the Nano profile values, ADR-0011); steps = optional features in the order the tool adds them while they fit. Change together with firmware/config/ohacp_config.h and regenerate ohacp_feature_sizes.json (tools/ohacp-configure measure).",
+  "version": 1,
+  "core": {
+    "macros": {
+      "OHACP_CFG_SPOOL_BYTES": 0,
+      "OHACP_CFG_ARCHIVE": 0,
+      "OHACP_CFG_AUTO_CAPTURE": 0,
+      "OHACP_CFG_RATE_ADAPT": 0,
+      "OHACP_CFG_CAPTURE_TIMESTAMPS": 0,
+      "OHACP_CFG_MAX_SESSIONS": 1,
+      "OHACP_CFG_BIND_SLOTS": 2,
+      "OHACP_CFG_AUDIO_RING_BYTES": 1536,
+      "OHACP_CFG_LIVE_MSG_MAX": 400,
+      "OHACP_CFG_CTL_TXQ_BYTES": 256,
+      "OHACP_CFG_ENC_FRAME_MAX": 164
+    }
+  },
+  "options": {
+    "pcm_input": {"macro": "OHACP_CFG_PCM_INPUT", "comment": "1 when the chip gives PCM to encode (IMA ADPCM); 0 when only the call codec's frames are forwarded"},
+    "caps_page": {"macro": "OHACP_CFG_CAPS_PAGE", "comment": "capabilities generated at build time (tools/caps-page); used only when the core does not fit otherwise"},
+    "hw_aes": {"define": "OHACP_AES_EXTERNAL", "comment": "compile proto/ with this define and provide the chip's AES block"}
+  },
+  "steps": [
+    {
+      "id": "tws",
+      "status": "available",
+      "needs": ["tws"],
+      "measure": "last",
+      "macros": {"OHACP_CFG_TWS": 1},
+      "comment": "two earbuds as one device (spec 5.8, ADR-0017): a recording goes on when the primary role moves to the other earbud. First in order: a pair without it is two devices with different device_id"
+    },
+    {
+      "id": "queue",
+      "status": "available",
+      "macros": {"OHACP_CFG_AUDIO_RING_BYTES": 4096, "OHACP_CFG_LIVE_MSG_MAX": 768, "OHACP_CFG_CTL_TXQ_BYTES": 512, "OHACP_CFG_ENC_FRAME_MAX": 324},
+      "comment": "larger live queue and messages: fewer congestion gaps, 40 ms frames"
+    },
+    {
+      "id": "rate_adapt",
+      "status": "available",
+      "macros": {"OHACP_CFG_RATE_ADAPT": 1},
+      "comment": "stream changes and automatic downgrade during a recording (spec 5.3)"
+    },
+    {
+      "id": "time_anchor",
+      "status": "available",
+      "macros": {"OHACP_CFG_CAPTURE_TIMESTAMPS": 1},
+      "needs": ["capture_timestamps"],
+      "feature_bits": ["TIME_ANCHOR"],
+      "comment": "device time of captured audio (TIME_ANCHOR)"
+    },
+    {
+      "id": "multi_session",
+      "status": "available",
+      "macros": {"OHACP_CFG_MAX_SESSIONS": 2, "OHACP_CFG_BIND_SLOTS": 4},
+      "feature_bits": ["MULTI_SESSION"],
+      "comment": "a second app connected at the same time; 4 binding slots"
+    },
+    {
+      "id": "spool",
+      "status": "available",
+      "sized": {"macro": "OHACP_CFG_SPOOL_BYTES", "min": 4096, "max": 65535, "ref": 16384},
+      "feature_bits": ["SPOOL", "SPOOL_VOLATILE"],
+      "comment": "RAM retention store: catch-up after link drops and stalls (spec 5.4); sized from the RAM left"
+    },
+    {
+      "id": "archive",
+      "status": "available",
+      "requires": ["spool"],
+      "needs": ["flash"],
+      "macros": {"OHACP_CFG_ARCHIVE": 1},
+      "sized": {"macro": "OHACP_CFG_ARCHIVE_MAX_SECTORS", "min": 8, "max": 250, "ref": 64},
+      "feature_bits": ["OFFLINE"],
+      "comment": "offline recording to flash while no app is connected (ADR-0010); sectors from the flash area"
+    },
+    {
+      "id": "auto_capture",
+      "status": "available",
+      "requires": ["spool"],
+      "needs": ["settings_store"],
+      "macros": {"OHACP_CFG_AUTO_CAPTURE": 1},
+      "feature_bits": ["AUTO_CAPTURE"],
+      "comment": "automatic call recording policy (spec 5.9)"
+    },
+    {
+      "id": "call_number",
+      "status": "available",
+      "needs": ["hfp_number"],
+      "macros": {"OHACP_CFG_CALL_NUMBER": 1},
+      "feature_bits": ["CALL_NUMBER"],
+      "comment": "number of the other party with each call recording (spec 5.12, ADR-0018), from the chip's hands-free profile (+CLIP, +CLCC)"
+    },
+    {
+      "id": "noise_control",
+      "status": "available",
+      "needs_any": ["chip_anc", "uplink_pcm", "anc_path"],
+      "macros": {"OHACP_CFG_NOISE_CONTROL": 1},
+      "feature_bits": ["NOISE_CONTROL"],
+      "comment": "the app switches the chip's ANC / transparency and uplink noise reduction (spec 3.10)"
+    },
+    {
+      "id": "settings",
+      "status": "available",
+      "needs": ["settings_store"],
+      "macros": {"OHACP_CFG_SETTINGS": 1},
+      "feature_bits": ["SETTINGS", "DEVICE_STATE"],
+      "comment": "the app manages the earphone (spec 3.11, 3.12, ADR-0019): equalizer, keys, name, battery and state, find; what is offered is declared in the capabilities, the platform keeps and applies the values"
+    },
+    {
+      "id": "recording_notice",
+      "status": "available",
+      "needs": ["settings_store"],
+      "needs_any": ["uplink_pcm", "downlink_pcm"],
+      "macros": {"OHACP_CFG_RECORDING_NOTICE": 1},
+      "feature_bits": ["RECORDING_NOTICE"],
+      "comment": "call recording notice (spec 5.11, ADR-0015): plays 'this call is being recorded' to the other party (uplink_pcm) and/or the wearer (downlink_pcm) when a call recording starts; switched in the app, stored on the device; audio written by the app (port.notice_read / notice_write) or built in"
+    },
+    {
+      "id": "uplink_nr",
+      "status": "available",
+      "requires": ["noise_control"],
+      "needs": ["uplink_pcm"],
+      "macros": {"OHACP_CFG_NR_UPLINK": 1},
+      "comment": "call uplink noise reduction (dsp/ohacp_nr): the platform passes its uplink PCM through OHACP; off until the user turns it on"
+    },
+    {
+      "id": "anc",
+      "status": "available",
+      "requires": ["noise_control"],
+      "needs": ["anc_path"],
+      "macros": {"OHACP_CFG_ANC_ENGINE": 1},
+      "comment": "OpenANC engine for chips without ANC hardware but with a low-latency per-sample mic-to-speaker path; parameters designed and measured per earphone model (the chip's own ANC is switched by noise_control)"
+    }
+  ]
+}

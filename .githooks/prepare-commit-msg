@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 NiceMatrix Technologies Inc. and the OHACP contributors
+# SPDX-License-Identifier: Apache-2.0
+# Adds the new version tags to the commit message.
+exec "$(git rev-parse --show-toplevel)/tools/version/add_tag_to_msg.sh" "$@"

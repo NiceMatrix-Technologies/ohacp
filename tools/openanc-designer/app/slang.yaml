@@ -1,0 +1,12 @@
+# SPDX-FileCopyrightText: 2026 NiceMatrix Technologies Inc. and the OHACP contributors
+# SPDX-License-Identifier: Apache-2.0
+# After changing lib/i18n/*.i18n.json: dart run slang
+base_locale: en
+fallback_strategy: none
+input_directory: lib/i18n
+input_file_pattern: .i18n.json
+output_directory: lib/i18n
+output_file_name: strings.g.dart
+string_interpolation: braces
+timestamp: false
+lazy: false # both languages are there from the start
