@@ -1,6 +1,6 @@
 # 5. 录音与同步
 
-> OHACP 协议 1.0 · **草案（未冻结）** · [English](../en/05-recording.md)
+> OHACP 协议 1.0 · 正式版（2026-12-29） · [English](../en/05-recording.md)
 
 ## 5.1 START_RECORDING（0x20）
 

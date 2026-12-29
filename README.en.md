@@ -10,7 +10,7 @@ Open protocol · Portable C99 firmware SDK · Zero extra BOM · Open-source prot
 
 </div>
 
-> **Status: early development.** The framework and protocol are under review; there is no production code yet. All resource figures below are design targets or calculations. Measurements will be published with the chip and firmware version they were taken on.
+> **Status: released.** Protocol 1.0 is final and will only be extended; the firmware SDK and the tools are ready for integration. Everything has been verified with simulated earphones and phones only and **has not run on a real earphone chip yet**: measure on your chip with [`docs/m0/`](docs/m0/) before mass production. The resource figures on this page are compile estimates or calculations, not chip measurements.
 
 ## Why
 
@@ -69,7 +69,7 @@ cmake -S . -B build -G Ninja && cmake --build build && ctest --test-dir build
 Completed items are verified with a simulated earphone on a computer and with phones only; nothing runs on a real earphone chip yet.
 
 - [x] **P0** Repository framework, versioning, architecture and ADRs
-- [x] **P1** Protocol spec 1.0 draft (bearer, framing, capability negotiation, sessions, sync, security, recording storage) + test vectors; frozen after M0
+- [x] **P1** Protocol spec 1.0 (bearer, framing, capability negotiation, sessions, sync, security, recording storage) + test vectors
 - [x] **P2** `proto/` wire-format library, fuzzed
 - [x] **P3** Firmware core: live recording, RAM / flash catch-up, offline recording, automatic call recording, Nano profile; end to end with a simulated earphone
 - **P4** App SDKs: not open source, not in this repository
@@ -95,10 +95,9 @@ Recording requires explicit user consent and a visible indicator; nothing is upl
 
 ## License
 
-- **Earphone-side code** (`proto/`, `codec/`, `firmware/`, `dsp/` and the vendor tools): [Apache License 2.0](LICENSE). Free for commercial products, including closed-source static linking into production firmware; includes a contributor patent grant.
-- **Protocol specification** (`spec/`): [CC BY 4.0](spec/LICENSE). Anyone may implement it independently; NiceMatrix will publish a royalty-free patent non-assertion commitment ([draft](docs/legal/patent-commitment.md), effective after legal review).
+- **Earphone-side code** (`proto/`, `codec/`, `firmware/`, `dsp/` and the vendor tools): [Apache License 2.0](LICENSE). Free for commercial products, including closed-source static linking into production firmware.
+- **Protocol specification** (`spec/`): [CC BY 4.0](spec/LICENSE). Anyone may implement it independently.
 - **App SDKs** (iOS / Android / Flutter): not open source and not in this repository; use requires a separate agreement with NiceMatrix ([ADR-0016](docs/adr/0016-app-sdk-closed-source.md)). Any app may implement the protocol independently from the open specification.
-- **Names and compatibility marks:** see the [trademark policy draft](docs/legal/trademark-policy.md).
 
 ---
 

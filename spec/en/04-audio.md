@@ -1,6 +1,6 @@
 # 4. Audio
 
-> OHACP protocol 1.0 · **Draft (not frozen)** · [中文](../zh/04-audio.md)
+> OHACP protocol 1.0 · Released 2026-12-29 · [中文](../zh/04-audio.md)
 
 ## 4.1 Sources and capture points
 
@@ -42,10 +42,10 @@ Codec codes are listed in 7.9. **One frame** of each codec is defined below; `sp
 | `PCM` | S16LE mono samples | Fixed 2 × `spf` | Any | 10 / 20 ms |
 | `IMA_ADPCM` | 4-byte frame header + `spf/2` bytes (below) | Fixed 4 + `spf/2` | 8 / 16 kHz | 10 / 20 / 40 / 60 ms |
 | `MSBC` | The 57-byte mSBC frame defined in HFP Appendix A (starting with sync word 0xAD), **without** the H2 header and padding byte | Fixed 57 | 16 kHz | 7.5 ms (120 samples) |
-| `CVSD` | The 64 kbit/s HFP CVSD bit stream: 8 bits per 8 kHz output sample; the earliest bit is bit 0 of the first byte [bit order to be verified in M0] | Fixed `spf` (`spf` counted at 8 kHz) | 8 kHz | 7.5 / 10 / 20 ms |
+| `CVSD` | The 64 kbit/s HFP CVSD bit stream: 8 bits per 8 kHz output sample; the earliest bit is bit 0 of the first byte, whatever bit order the chip uses internally | Fixed `spf` (`spf` counted at 8 kHz) | 8 kHz | 7.5 / 10 / 20 ms |
 | `OPUS` | One RFC 6716 Opus packet, mono | Variable, ≤ 255 | 8 / 12 / 16 / 24 / 48 kHz | 10 / 20 / 40 / 60 ms |
 | `SPEEX` | One Speex frame (narrowband or wideband mode) | Variable, ≤ 255 | 8 / 16 kHz | 20 ms |
-| `LC3` | Reserved: MUST NOT be used until the licensing review is complete | — | — | — |
+| `LC3` | Reserved: MUST NOT be used in 1.0 | — | — | — |
 
 ### IMA ADPCM frame
 

@@ -1,7 +1,7 @@
 # 7. Registry
 
-> OHACP protocol 1.0 · **Draft (not frozen)** · [中文](../zh/07-registry.md). Numbers may still change before the protocol is frozen; after freezing they can only be added, never changed or reused.
-> P2 turns this registry into a machine-readable format (`spec/registry/`) used to generate constants for every language.
+> OHACP protocol 1.0 · Released 2026-12-29 · [中文](../zh/07-registry.md). Numbers can only be added, never changed or reused.
+> The machine-readable version, [`registry/registry.json`](../registry/registry.json), generates the constants for every language.
 
 ## 7.1 UUIDs
 
@@ -58,7 +58,7 @@ Randomly generated 128-bit base `1dd2xxxx-b28e-4d94-972b-e9266f2e83ca`, with `xx
 | 0x61 | `SET_NOISE_CONTROL` | Yes | — | 3.10 |
 | 0x62 | `ANC_MEASURE` | Yes | `RECORD`, `STORAGE` | 3.13 |
 | 0x63 | `ANC_LOAD` | Yes | `CONFIGURE` | 3.13 |
-| 0x62–0x6F | Reserved: noise control and ANC extensions | | | 1.x |
+| 0x64–0x6F | Reserved: noise control and ANC extensions | | | 1.x |
 | 0x70 | `GET_SETTINGS` | Yes | — | 3.11 |
 | 0x71 | `SET_SETTING` | Yes | `CONFIGURE` | 3.11 |
 | 0x72 | `DEVICE_ACTION` | Yes | `CONFIGURE` / `ADMIN` | 3.12 |
@@ -191,7 +191,7 @@ See 6.7: 0 `RECORD`, 1 `STORAGE`, 2 `CONFIGURE`, 3 `ADMIN`.
 | 0x04 | `CVSD` | Yes | Usually passthrough |
 | 0x05 | `OPUS` | Yes | |
 | 0x06 | `SPEEX` | Yes | Built into some chips |
-| 0x07 | `LC3` | No | Reserved: MUST NOT be used until the licensing review is complete |
+| 0x07 | `LC3` | No | Reserved: MUST NOT be used in 1.0 |
 | 0x80–0xFE | Vendor-defined | No | The device MUST also offer at least one standard codec |
 
 Clients MUST decode all standard codecs.

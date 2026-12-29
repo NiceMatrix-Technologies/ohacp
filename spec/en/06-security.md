@@ -1,6 +1,6 @@
 # 6. Security
 
-> OHACP protocol 1.0 · **Draft (not frozen)** · [中文](../zh/06-security.md)
+> OHACP protocol 1.0 · Released 2026-12-29 · [中文](../zh/06-security.md)
 
 ## 6.1 Threat model
 
@@ -20,7 +20,7 @@ Out of scope for 1.0: a compromised phone operating system; opening the device a
 ## 6.2 Link requirements
 
 - `Info`, `RX` and `TX` (including the CCCD) MUST require encryption.
-- Devices MUST support LE Secure Connections and MUST NOT give `RX`/`TX` access over a link paired with LE Legacy pairing [support in each chip's stack to be verified in M0].
+- Devices MUST support LE Secure Connections and MUST NOT give `RX`/`TX` access over a link paired with LE Legacy pairing.
 - Reason: LE Legacy pairing with Just Works uses a temporary key of 0, so an eavesdropper who recorded the pairing can compute the link key and decrypt all later traffic; LE Secure Connections uses elliptic-curve key agreement, and recorded air traffic alone does not reveal the key.
 - Earphones have no input or output, so pairing is usually Just Works: with LE Secure Connections it prevents eavesdropping (T2) but not man-in-the-middle attacks. Man-in-the-middle and T1 are handled by the physical confirmation of OHACP binding.
 
@@ -107,7 +107,7 @@ Ciphertext = plaintext ⊕ the leading bytes of AES(SK, counter blockᵢ). Only 
 The number of the other party (5.12) is encrypted the same way, with byte 4 = 0, byte 5 = 0x02 (domain: number) and bytes 6–13 = 0.
 
 - The session key differs on every authentication, and a frame's content never changes once captured, so a counter block is never used with two different plaintexts.
-- Load estimate [estimate, to be measured in M0]: dual-track mSBC needs about 950 blocks per second; software AES takes a few thousand cycles per block, about 2–5% CPU on an earphone MCU above 100 MHz; negligible with AES hardware.
+- Load estimate (calculated, not measured): dual-track mSBC needs about 950 blocks per second; software AES takes a few thousand cycles per block, about 2–5% CPU on an earphone MCU above 100 MHz; negligible with AES hardware.
 - `DEV_MODE` firmware MAY skip encryption and clear `ENCRYPTED` in the track descriptor; production clients MUST reject unencrypted tracks.
 
 ## 6.7 Permissions

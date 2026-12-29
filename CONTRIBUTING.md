@@ -1,6 +1,6 @@
 # 参与贡献 / Contributing
 
-感谢关注 OHACP！项目处于早期，现在参与对协议和框架的影响最大。
+感谢关注 OHACP！协议 1.0 已经发布，现在最需要的是真实芯片上的适配和实测数据。
 
 *English summary: issues, measurements, protocol reviews, chip ports and code are welcome. Code is Apache-2.0, the spec is CC BY 4.0. Every commit must be signed off under the Developer Certificate of Origin (`git commit -s`). Follow the C rules below and keep calls safe.*
 
@@ -8,7 +8,7 @@
 
 1. **提交实测数据**：通话（eSCO）进行中 BLE 的持续吞吐、通话 + TWS + BLE 同时工作时的空闲 RAM、MTU / DLE 支持情况。请使用"实测报告"Issue 模板，注明芯片型号、SDK 版本、手机型号与系统版本、测试条件。
 2. **认领芯片适配**：使用"芯片适配"Issue 模板，说明芯片、SDK 获取方式、上下行采集点是否可用。
-3. **评审协议与 ADR**：对 `docs/adr/` 和 `spec/` 提 Issue 或讨论。
+3. **改进协议**：发现规范的问题，或者想在 1.x 里增加功能，请提 Issue 或讨论（已发布的内容只增不改）。
 4. **报告问题**：使用"问题报告"模板。
 
 较大的改动（新模块、协议变更、芯片适配）请先开 Issue 讨论再提交 PR。

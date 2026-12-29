@@ -1,6 +1,6 @@
 # 1. Overview and Conventions
 
-> OHACP protocol 1.0 · **Draft (not frozen)** · This specification is licensed under [CC BY 4.0](../LICENSE)
+> OHACP protocol 1.0 · Released 2026-12-29 · This specification is licensed under [CC BY 4.0](../LICENSE)
 >
 > This specification exists in [Chinese](../zh/01-overview.md) and [English](01-overview.md); both versions are equally authoritative. Any discrepancy between them is a specification defect: the registry and the test vectors prevail, and the text is corrected.
 
@@ -14,7 +14,7 @@ OHACP defines the application-layer protocol between an earphone (the **device**
 
 OHACP does not replace or modify HFP, A2DP, LE Audio or any other standard link, and does not define a Bluetooth physical layer.
 
-**Not in 1.0** (numbers are reserved in the registry; planned for 1.x): translation playback and uplink injection, ANC control, several clients receiving audio at the same time.
+**Not in 1.0** (numbers are reserved in the registry; planned for 1.x): translation playback and uplink injection, several clients receiving audio at the same time.
 
 ## 1.2 Document structure
 
@@ -83,7 +83,7 @@ A device that picks its configuration only when a recording starts and never cha
 ## 1.7 Versioning
 
 - The protocol version is `major.minor`; this specification is **1.0**, independent of the repository version.
-- A major version change means an incompatible wire-format change; minor versions only add backward-compatible extensions (new opcodes, TLVs, capability bits).
+- A major version change means an incompatible wire-format change; minor versions only add backward-compatible extensions (new opcodes, TLVs, capability bits). The published wire format, numbers and semantics no longer change.
 - Feature availability is determined by **capability bits**, never inferred from the minor version.
 - Version negotiation: 3.4.
 

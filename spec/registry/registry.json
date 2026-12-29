@@ -1,5 +1,5 @@
 {
-  "_comment": "Machine-readable OHACP protocol registry (protocol 1.0 draft). Source of generated constants. Keep in sync with spec/zh/07-registry.md and spec/en/07-registry.md (checked by tools/codegen/check_registry_docs.py).",
+  "_comment": "Machine-readable OHACP protocol registry (protocol 1.0). Source of generated constants. Keep in sync with spec/zh/07-registry.md and spec/en/07-registry.md (checked by tools/codegen/check_registry_docs.py).",
   "uuids": {
     "SERVICE": "1dd20001-b28e-4d94-972b-e9266f2e83ca",
     "INFO": "1dd20002-b28e-4d94-972b-e9266f2e83ca",

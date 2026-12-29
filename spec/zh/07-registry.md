@@ -1,7 +1,7 @@
 # 7. 注册表
 
-> OHACP 协议 1.0 · **草案（未冻结）** · [English](../en/07-registry.md)。协议冻结前编号可能调整；冻结后只能新增，不能修改或复用。
-> 本表将在 P2 转为机器可读格式（`spec/registry/`），用于生成各语言常量。
+> OHACP 协议 1.0 · 正式版（2026-12-29） · [English](../en/07-registry.md)。已分配的编号只能新增，不能修改或复用。
+> 机器可读的版本是 [`registry/registry.json`](../registry/registry.json)，用来生成各语言的常量。
 
 ## 7.1 UUID
 
@@ -58,7 +58,7 @@
 | 0x61 | `SET_NOISE_CONTROL` | 是 | — | 3.10 |
 | 0x62 | `ANC_MEASURE` | 是 | `RECORD`、`STORAGE` | 3.13 |
 | 0x63 | `ANC_LOAD` | 是 | `CONFIGURE` | 3.13 |
-| 0x62–0x6F | 保留：降噪与 ANC 扩展 | | | 1.x |
+| 0x64–0x6F | 保留：降噪与 ANC 扩展 | | | 1.x |
 | 0x70 | `GET_SETTINGS` | 是 | — | 3.11 |
 | 0x71 | `SET_SETTING` | 是 | `CONFIGURE` | 3.11 |
 | 0x72 | `DEVICE_ACTION` | 是 | `CONFIGURE` / `ADMIN` | 3.12 |
@@ -191,7 +191,7 @@
 | 0x04 | `CVSD` | 是 | 通常为透传 |
 | 0x05 | `OPUS` | 是 | |
 | 0x06 | `SPEEX` | 是 | 部分芯片已内置 |
-| 0x07 | `LC3` | 否 | 保留：授权评估完成前不得使用 |
+| 0x07 | `LC3` | 否 | 保留：1.0 不得使用 |
 | 0x80–0xFE | 厂商自定义 | 否 | 设备同时必须提供至少一种标准编码 |
 
 客户端必须能解码全部标准编码。

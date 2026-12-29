@@ -1,6 +1,6 @@
 # ADR-0003 GATT 承载：3 个特征 + 逻辑通道复用
 
-**状态**：评审中
+**状态**：已接受，已实现
 
 ## 背景
 参考方案草稿建议 8 个特征（DeviceInfo、Auth、Control、Event、AudioTX、AudioRX、Sync、TransportInfo）。低端固件的 GATT 句柄、RAM 和代码空间都很紧；同一连接上的多个特征共用同一个 ATT 承载，不会带来链路层优先级。

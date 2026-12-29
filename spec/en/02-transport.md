@@ -1,6 +1,6 @@
 # 2. Transport
 
-> OHACP protocol 1.0 · **Draft (not frozen)** · [中文](../zh/02-transport.md)
+> OHACP protocol 1.0 · Released 2026-12-29 · [中文](../zh/02-transport.md)
 
 ## 2.1 GATT service
 
@@ -134,9 +134,11 @@ ATT payload throughput and link packet rate (rounded up) needed for each configu
 | IMA ADPCM 8 kHz mix | 33.6 | 35.7 / 230 | 34.0 / 20 |
 | Opus 16 kbps dual-track | 32.0 | 35.0 / 220 | 33.4 / 20 |
 | Opus 12 kbps dual-track | 24.0 | 26.7 / 180 | 25.4 / 20 |
+| Speex 16 kHz 16.8 kbps dual-track | 33.6 | 36.8 / 240 | 35.0 / 20 |
+| Speex 8 kHz 8 kbps dual-track | 16.0 | 18.2 / 120 | 17.4 / 20 |
 
 Interpretation:
 
-- iOS commonly sends 4–5 packets per connection event (community reports), about 270–330 packets per second at a 15 ms interval. **At MTU 23** only configurations below about 35 kbps are feasible by packet count (8 kHz ADPCM mix, Opus dual-track).
-- **At MTU 247** every configuration needs at most about 83 packets per second; the limit becomes free radio time during a call, which MUST be measured on each chip (M0).
+- iOS commonly sends 4–5 packets per connection event (community reports), about 270–330 packets per second at a 15 ms interval. **At MTU 23** only configurations below about 35 kbps are feasible by packet count (8 kHz ADPCM mix, Opus dual-track, Speex 8 kHz dual-track).
+- **At MTU 247** every configuration needs at most about 83 packets per second; the limit becomes free radio time during a call, which MUST be measured on each chip (method: test T1 in `docs/m0/` of the repository).
 - Devices SHOULD therefore support MTU ≥ 247 and DLE; devices limited to MTU 23 can only declare low-bitrate configurations.

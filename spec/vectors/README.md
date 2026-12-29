@@ -1,7 +1,7 @@
 # 测试向量 / Test vectors
 
-> OHACP 协议 1.0 · **草案** / OHACP protocol 1.0 · **Draft**. 向量由草案阶段的参考脚本生成，P2 会由 `proto/` 的 C 实现重新生成并逐字节核对；两者不一致时以修正后的规范为准。
-> Vectors were produced by a draft-stage reference script; P2 regenerates them from the C implementation in `proto/` and compares byte by byte. If they differ, the corrected specification prevails.
+> OHACP 协议 1.0 / OHACP protocol 1.0。每个向量都由 `proto/`、`codec/`、`dsp/` 的 C 实现和一致性测试的 Python 实现分别逐字节核对，CI 每次都会运行。
+> Every vector is checked byte for byte by two independent implementations, the C code in `proto/`, `codec/` and `dsp/` and the Python conformance tests, in every CI run.
 
 所有实现（固件和手机端）都必须逐字节通过这些向量。十六进制按传输顺序书写，空格分隔字节。
 Every implementation (firmware and phone) MUST reproduce these vectors byte for byte. Hex is written in transmission order, bytes separated by spaces.

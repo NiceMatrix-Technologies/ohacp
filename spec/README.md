@@ -1,7 +1,7 @@
 # spec — OHACP 协议规范 / OHACP Protocol Specification
 
-协议的唯一权威定义。**当前版本：协议 1.0 草案（未冻结，待 M0 实测后冻结）。**
-The single authoritative definition of the protocol. **Current version: protocol 1.0 draft (not frozen; to be frozen after M0 measurements).**
+协议的唯一权威定义。**当前版本：协议 1.0（2026-12-29 正式发布）。以后的 1.x 只增不改。**
+The single authoritative definition of the protocol. **Current version: protocol 1.0, released 2026-12-29. Later 1.x versions only add to it.**
 
 规范有中文与英文两个版本，同等有效；两者不一致时视为规范缺陷，以注册表与测试向量为准并修正文本。
 The specification exists in Chinese and English, both equally authoritative. Any discrepancy is a specification defect: the registry and the test vectors prevail, and the text is corrected.
@@ -23,6 +23,6 @@ Every change must update both language versions. The machine-readable registry [
 线格式、UUID、能力位、存储格式与确认语义是兼容性契约，修改前必须评估兼容性与迁移。
 The wire format, UUIDs, capability bits, storage semantics and acknowledgement semantics are compatibility contracts; any change requires a compatibility and migration assessment.
 
-授权 / License：规范文本采用 / specification text under [CC BY 4.0](LICENSE)；实现规范所需的 NiceMatrix 专利见 / NiceMatrix patents needed to implement it: [专利不主张承诺 / patent non-assertion commitment](../docs/legal/patent-commitment.md)（草案 / draft）。
+授权 / License：规范文本采用 / specification text under [CC BY 4.0](LICENSE)。
 
 署名 / Attribution：OHACP protocol specification, © 2026 NiceMatrix Technologies Inc. and the OHACP contributors, https://github.com/NiceMatrix-Technologies/ohacp, CC BY 4.0.

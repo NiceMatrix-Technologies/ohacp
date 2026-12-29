@@ -1,6 +1,6 @@
 # 3. Control
 
-> OHACP protocol 1.0 · **Draft (not frozen)** · [中文](../zh/03-control.md)
+> OHACP protocol 1.0 · Released 2026-12-29 · [中文](../zh/03-control.md)
 
 Control messages travel on channel 0. The client sends **requests**, the device answers with **responses** and sends **events** on its own.
 

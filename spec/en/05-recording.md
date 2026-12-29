@@ -1,6 +1,6 @@
 # 5. Recording and Sync
 
-> OHACP protocol 1.0 · **Draft (not frozen)** · [中文](../zh/05-recording.md)
+> OHACP protocol 1.0 · Released 2026-12-29 · [中文](../zh/05-recording.md)
 
 ## 5.1 START_RECORDING (0x20)
 

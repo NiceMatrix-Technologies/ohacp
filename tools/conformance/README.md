@@ -53,7 +53,7 @@ Exit code 0: everything tested conforms; 1: it does not; 2: no test was possible
 
 It cannot judge call quality, power, the pairing security level, the link between the earbuds, what the audio sounds like, or clients.
 
-通过这套测试不等于获得认证，见[名称与标识使用政策](../../docs/legal/trademark-policy.md)。/ Passing is not a certification.
+通过这套测试不等于获得认证。/ Passing is not a certification.
 
 ## 文件 / Files
 

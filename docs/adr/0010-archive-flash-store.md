@@ -4,7 +4,7 @@
 
 ## 背景
 
-规范 1.0 草案已定义 `ARCHIVE` 交付模式（5.4）、`OFFLINE` 能力位、`STORAGE_FULL` 缺口原因、`STORAGE_STATE` 事件、`BUFFER_CAP.archive_bytes`，以及可分页的 `GET_RECORDING_INFO`（5.6）。固件核心目前只实现了 RAM 中的 `SPOOL`（v1.0.9）。离线录音要求：
+规范 1.0 已定义 `ARCHIVE` 交付模式（5.4）、`OFFLINE` 能力位、`STORAGE_FULL` 缺口原因、`STORAGE_STATE` 事件、`BUFFER_CAP.archive_bytes`，以及可分页的 `GET_RECORDING_INFO`（5.6）。固件核心目前只实现了 RAM 中的 `SPOOL`（v1.0.9）。离线录音要求：
 
 - 录音保存到 `DELETE_RECORDING` 为止，不依赖客户端在线，断电重启后仍在（5.4）；
 - 通话中写 Flash 不得影响通话（1.5 原则 5，ADR-0008）：通话中不擦除，只做有长度上限的页编程，在低于通话音频的任务中进行；

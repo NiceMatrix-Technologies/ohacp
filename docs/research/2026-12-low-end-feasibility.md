@@ -66,6 +66,6 @@
 
 ## 5. 授权与编解码器风险
 
-- LC3：Fraunhofer 说明 LC3 用于 Bluetooth SIG 音频 Profile 之内；在自定义 GATT 中传输并由 App 解码是否需要额外专利授权，需法务确认。liblc3 代码本身为 Apache-2.0。[官方](https://www.iis.fraunhofer.de/en/ff/amm/lizenz/patent.html) [Debian 版权信息](https://metadata.ftp-master.debian.org/changelogs/main/libl/liblc3/stable_copyright)
+- LC3：Fraunhofer 说明 LC3 用于 Bluetooth SIG 音频 Profile 之内；在自定义 GATT 中传输并由 App 解码是否需要额外专利授权没有确认，因此协议 1.0 不使用 LC3。liblc3 代码本身为 Apache-2.0。[官方](https://www.iis.fraunhofer.de/en/ff/amm/lizenz/patent.html) [Debian 版权信息](https://metadata.ftp-master.debian.org/changelogs/main/libl/liblc3/stable_copyright)
 - Opus：RFC 6716 开放标准，参考实现为 BSD 风格许可，并公布了专利授权声明。[IETF](https://www.rfc-editor.org/rfc/rfc6716)
 - SBC / mSBC 解码（手机端）：BlueZ 的 SBC 库为 LGPL；Google 的 libsbc 在镜像中标注 Apache-2.0，引入前需核对原仓库许可证。[google/libsbc](https://github.com/google/libsbc)

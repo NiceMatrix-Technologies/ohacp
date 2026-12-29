@@ -11,8 +11,8 @@ Codec implementations shared by the earphone firmware (encoders) and the phone (
 mSBC 解码在手机端，不进耳机固件。
 mSBC is decoded on the phone; it is not part of the earphone firmware.
 
-CVSD 的位序（规范 4.3 暂定"最早的位在第一个字节的 bit 0"）待 M0 用真实通话帧核实。
-The CVSD bit order (spec 4.3: earliest bit in bit 0 of the first byte, provisional) is to be verified with real call frames in M0.
+CVSD 的位序由规范 4.3 定义：最早的位在第一个字节的 bit 0。芯片给出的位序不同时，由平台适配层转换；还没有用真实通话帧核对过。
+Spec 4.3 defines the CVSD bit order: the earliest bit is bit 0 of the first byte. A chip with another order converts in its platform adapter; not checked with real call frames yet.
 
 ## 资源 / Resources
 

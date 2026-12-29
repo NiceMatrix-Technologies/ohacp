@@ -10,7 +10,7 @@
 
 </div>
 
-> **项目状态：早期开发。** 框架与协议正在评审，暂无可量产代码。本页所有资源数字都是设计目标或计算值，实测结果会注明芯片和固件版本后再公布。欢迎方案商和开发者现在就参与讨论和芯片适配。
+> **项目状态：已正式发布。** 协议 1.0 已定稿，以后只增不改；固件 SDK 和工具可以开始集成。目前只在模拟耳机和手机上验证过，**还没有在真实耳机芯片上运行**，量产前请先按 [`docs/m0/`](docs/m0/) 在目标芯片上实测。本页的资源数字是编译估算或计算值，不是芯片实测。
 
 ---
 
@@ -104,7 +104,7 @@ cmake -S . -B build -G Ninja && cmake --build build && ctest --test-dir build
 已完成的部分都只在电脑模拟耳机和手机上验证过，还没有在真实耳机芯片上运行。
 
 - [x] **P0** 仓库框架、版本流程、架构与 ADR
-- [x] **P1** 协议规范 1.0 草案（承载、分帧、能力协商、会话、同步、鉴权、录音存储）+ 测试向量；M0 实测后冻结
+- [x] **P1** 协议规范 1.0 正式版（承载、分帧、能力协商、会话、同步、鉴权、录音存储）+ 测试向量
 - [x] **P2** `proto/` 线格式库，含模糊测试
 - [x] **P3** 固件核心：实时录音、RAM / Flash 补传、离线录音、自动通话录音、最低档（Nano）；电脑模拟耳机端到端跑通
 - **P4** App SDK：不开源，不在本仓库
@@ -126,7 +126,7 @@ cmake -S . -B build -G Ninja && cmake --build build && ctest --test-dir build
 
 - **方案商 / 固件工程师**：提供芯片在通话中的 BLE 吞吐、空闲 RAM 等实测数据，认领芯片适配。
 - **音频 / 算法工程师**：低算力编码、ANC。
-- **所有人**：评审协议草案，报告问题。
+- **所有人**：试用，报告问题，对协议 1.x 的扩展提建议。
 
 请先阅读 [CONTRIBUTING.md](CONTRIBUTING.md)。安全问题请按 [SECURITY.md](SECURITY.md) 私下报告。
 
@@ -136,12 +136,9 @@ cmake -S . -B build -G Ninja && cmake --build build && ctest --test-dir build
 
 ## 许可证
 
-- **耳机侧代码**（`proto/`、`codec/`、`firmware/`、`dsp/` 和方案商工具）：[Apache License 2.0](LICENSE)。可免费用于商业产品，可闭源静态链接进量产固件，无需付费或公开你的固件源码；包含贡献者专利授权。
-- **协议规范**（`spec/`）：[CC BY 4.0](spec/LICENSE)。任何人都可以按规范独立实现；NiceMatrix 将发布免版税专利不主张承诺（[草案](docs/legal/patent-commitment.md)，法律审查后生效）。
+- **耳机侧代码**（`proto/`、`codec/`、`firmware/`、`dsp/` 和方案商工具）：[Apache License 2.0](LICENSE)。可免费用于商业产品，可闭源静态链接进量产固件，无需付费或公开你的固件源码。
+- **协议规范**（`spec/`）：[CC BY 4.0](spec/LICENSE)。任何人都可以按规范独立实现。
 - **App SDK**（iOS / Android / Flutter）：不开源，不在本仓库，使用需与 NiceMatrix 另行约定（[ADR-0016](docs/adr/0016-app-sdk-closed-source.md)）。第三方 App 可以按公开规范自行实现协议。
-- **名称与兼容标识**：见[商标政策草案](docs/legal/trademark-policy.md)。
-
-详见 [docs/legal/](docs/legal/README.md)。
 
 ---
 
