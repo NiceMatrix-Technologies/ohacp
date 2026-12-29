@@ -11,7 +11,7 @@ folder="${1:-$HOME/OpenANC practice}"
 build="$here/app/build/practice"
 [ -d "$folder" ] || cp -R "$here/app/assets/example" "$folder"
 cmake -S "$here/../.." -B "$build" -DCMAKE_BUILD_TYPE=Release >/dev/null
-cmake --build "$build" --parallel --target ohacp-periph-pipe-anc >/dev/null
+cmake --build "$build" --parallel "$(getconf _NPROCESSORS_ONLN)" --target ohacp-periph-pipe-anc >/dev/null
 earphone="$(find "$build" -name 'ohacp-periph-pipe-anc*' -type f -perm -u+x | head -1)"
 cat > "$build/earphone.sh" <<END
 #!/bin/sh

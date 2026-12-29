@@ -35,7 +35,7 @@ jobs:
       - name: Configure
         run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug -DOHACP_SANITIZE=${{ matrix.sanitize }}
       - name: Build
-        run: cmake --build build --parallel
+        run: cmake --build build --parallel "$(getconf _NPROCESSORS_ONLN)"
       - name: Test
         run: ctest --test-dir build --output-on-failure
 
@@ -71,7 +71,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: cmake -S . -B build -DOHACP_FUZZ=ON -DOHACP_SANITIZE=ON -DCMAKE_BUILD_TYPE=Debug
-      - run: cmake --build build --parallel
+      - run: cmake --build build --parallel "$(getconf _NPROCESSORS_ONLN)"
       - name: Run fuzz targets
         run: |
           for t in proto/ohacp_fuzz_messages proto/ohacp_fuzz_link codec/ohacp_fuzz_adpcm firmware/ohacp_fuzz_dev firmware/ohacp_fuzz_dev_rec firmware/ohacp_fuzz_dev_anc dsp/ohacp_fuzz_nr dsp/ohacp_fuzz_anc; do
