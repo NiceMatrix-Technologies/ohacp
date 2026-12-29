@@ -19,9 +19,9 @@ def main(folder):
         project = Path(t) / "耳机 1"         # neither ASCII nor without a space
         shutil.copytree(EXAMPLE, project)
         jobs = [{"id": 1, "cmd": "noise", "fitting": 6, "seconds": 5}]
-        pipe = f"'{earphone}' --quiet --spool-bytes 65000 --flash-kib 8192 --state '{project / 'earphone.bin'}'"
+        pipe = f"'{earphone}' --quiet --spool-bytes 65000 --flash-kib 8192 --state simulated-earphone.bin"
         app = subprocess.Popen([helper, "--practice", "--pipe", pipe, "serve", project], stdin=subprocess.PIPE,
-                               stdout=subprocess.PIPE, encoding="utf-8")
+                               stdout=subprocess.PIPE, encoding="utf-8", cwd=project)
         for line in app.stdout:
             event = json.loads(line)
             if event["event"] == "error":
@@ -33,6 +33,8 @@ def main(folder):
                 app.stdin.close()
         if app.wait(timeout=60) != 0 or not Path(event.get("wav", "")).is_file():
             sys.exit(f"no measurement: exit code {app.returncode}, last answer {event}")
+        if not (project / "simulated-earphone.bin").is_file():
+            sys.exit("the simulated earphone did not save its bindings")
         print(f"measured with the simulated earphone: {Path(event['wav']).name}")
 
 if __name__ == "__main__":

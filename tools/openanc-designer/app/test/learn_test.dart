@@ -31,7 +31,7 @@ void main() {
     addTearDown(() => folder.deleteSync(recursive: true));
     final example = Directory('${folder.path}/engineer\'s 示例')..createSync();
     await Example.copy(example.path);
-    final device = Device.simulated(example.path);
+    final device = Device.simulated();
     await device.connect(example.path);
     expect(device.simulated, isTrue);
     final result = await device.run('noise', values: {'fitting': 6, 'seconds': 5});

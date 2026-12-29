@@ -29,7 +29,7 @@ class Device extends ChangeNotifier {
   Device({List<String>? helper, this.simulated = false}) : helper = helper ?? Programs.ofApp().earphone;
 
   /// The simulated earphone of the example project (../learn/example.dart).
-  Device.simulated(String project) : this(helper: Programs.ofApp().simulated(project), simulated: true);
+  Device.simulated() : this(helper: Programs.ofApp().simulated, simulated: true);
 
   /// The program and its first arguments; `serve PROJECT` follows.
   final List<String> helper;
@@ -58,7 +58,11 @@ class Device extends ChangeNotifier {
     connecting.future.ignore(); // an error nobody waits for is in [failure]
     _set(DeviceState.searching);
     try {
-      final process = _process = await Process.start(helper.first, [...helper.skip(1), 'serve', project]);
+      final process = _process = await Process.start(helper.first, [
+        ...helper.skip(1),
+        'serve',
+        project,
+      ], workingDirectory: project);
       process.stderr.drain<void>().ignore();
       process.stdin.done.ignore();
       process.stdout

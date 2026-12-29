@@ -56,7 +56,7 @@ class _StartPageState extends State<StartPage> {
       _failure = null;
     });
     final navigator = Navigator.of(context), project = Project(folder);
-    final device = p.equals(folder, _exampleFolder) ? Device.simulated(folder) : Device();
+    final device = p.equals(folder, _exampleFolder) ? Device.simulated() : Device();
     try {
       if (create) await Project.create(folder);
       await project.open();

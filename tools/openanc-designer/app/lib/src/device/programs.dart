@@ -26,16 +26,15 @@ class Programs {
   /// For [Device.helper]: an earphone over Bluetooth.
   List<String> get earphone => [_helper, '--ble'];
 
-  /// For [Device.helper]: the simulated earphone; what it remembers is kept in [project].
-  List<String> simulated(String project) {
-    final program = p.join(folder, 'simulated-earphone$_end'), state = p.join(project, 'simulated-earphone.bin');
-    return [
-      _helper,
-      '--practice',
-      '--pipe',
-      '${_quoted(program)} --quiet --spool-bytes 65000 --flash-kib 8192 --state ${_quoted(state)}',
-    ];
-  }
+  /// For [Device.helper]: the simulated earphone. What it remembers is in the folder it runs in, the project; the
+  /// name is relative because a C program on Windows does not understand every character of a path.
+  List<String> get simulated => [
+    _helper,
+    '--practice',
+    '--pipe',
+    '${_quoted(p.join(folder, 'simulated-earphone$_end'))} --quiet --spool-bytes 65000 --flash-kib 8192 '
+        '--state simulated-earphone.bin',
+  ];
 
   /// As a POSIX shell takes it apart; the helper does so on every system.
   static String _quoted(String s) => "'${s.replaceAll("'", "'\"'\"'")}'";

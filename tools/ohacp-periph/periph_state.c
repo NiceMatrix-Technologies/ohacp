@@ -57,7 +57,13 @@ int periph_state_save(periph_t *p)
         (void)fclose(f);
         return -1;
     }
-    if (fclose(f) != 0 || rename(tmp, p->cfg.state_path) != 0) {
+    if (fclose(f) != 0) {
+        return -1;
+    }
+#ifdef _WIN32
+    (void)remove(p->cfg.state_path); /* there rename() does not replace a file */
+#endif
+    if (rename(tmp, p->cfg.state_path) != 0) {
         return -1;
     }
     return 0;

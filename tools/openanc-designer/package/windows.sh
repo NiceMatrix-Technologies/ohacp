@@ -20,7 +20,12 @@ app="$work/app"; cp -R build/windows/x64/runner/Release "$app"
 mv "$work/programs/licenses" "$app/licenses"
 mv "$work/programs" "$app/programs"
 
+# Inno Setup does not come with Chinese; this is the translation in its own repository.
+curl -sfL --retry 3 -o "$work/zh.isl" \
+  https://raw.githubusercontent.com/jrsoftware/issrc/is-6_7_1/Files/Languages/Unofficial/ChineseSimplified.isl
+echo "7d544b9bb1d142cfa11f2e5d3cc8abe2e55f8e066c5124e3772675aa236e1278  $work/zh.isl" | sha256sum -c --quiet
 compiler="$(command -v iscc || echo "/c/Program Files (x86)/Inno Setup 6/ISCC.exe")"
-MSYS2_ARG_CONV_EXCL='/D;/O;/Q' "$compiler" /Q "/DVersion=$version" "/DApp=$(cygpath -w "$app")" "/O$(cygpath -w "$out")" \
+MSYS2_ARG_CONV_EXCL='/D;/O;/Q' "$compiler" /Q "/DVersion=$version" "/DApp=$(cygpath -w "$app")" "/DChinese=$(cygpath -w "$work/zh.isl")" \
+  "/O$(cygpath -w "$out")" \
   "$(cygpath -w "$here/windows.iss")"
 ls "$out/OpenANC-Designer-$version-windows-x64.exe"

@@ -18,7 +18,8 @@ rm -rf "$out/oad-device" "$out/licenses" "$out"/simulated-earphone*
 flags=(-DCMAKE_BUILD_TYPE=Release)
 case "$(uname)" in
   Darwin) flags+=("-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64" -DCMAKE_OSX_DEPLOYMENT_TARGET=12.0) ;;
-  *) flags+=(-G "MinGW Makefiles" -DCMAKE_C_COMPILER=gcc -DCMAKE_EXE_LINKER_FLAGS=-static) ;;
+  # MinGW's own math.h warns about float conversions in isfinite().
+  *) flags+=(-G "MinGW Makefiles" -DCMAKE_C_COMPILER=gcc -DCMAKE_EXE_LINKER_FLAGS=-static -DOHACP_WERROR=OFF) ;;
 esac
 cmake -S "$root" -B "$work/c" "${flags[@]}" >/dev/null
 cmake --build "$work/c" --parallel "$(getconf _NPROCESSORS_ONLN 2>/dev/null || nproc)" --target ohacp-periph-pipe-anc >/dev/null
