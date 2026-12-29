@@ -48,6 +48,9 @@ jobs:
         with: { python-version: "3.14" }
       - name: Installer
         run: PYTHON=python ../package/${{ matrix.target }}.sh "$RUNNER_TEMP/installer"
+      - name: Install, start, remove
+        if: matrix.target == 'windows'
+        run: PYTHON=python ../package/check_windows.sh "$RUNNER_TEMP/installer"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: designer-${{ matrix.target }}

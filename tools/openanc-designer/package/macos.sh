@@ -33,12 +33,16 @@ fi
 chmod -R u+rwX,go+rX "$work/image"
 sign=(codesign --force --sign "${SIGN_ID:--}")
 [ -z "${SIGN_ID:-}" ] || sign+=(--options runtime --timestamp)
-# Programs in Resources are signed one by one, the innermost first; the app at the end.
-find "$app/Contents/Resources/programs" -type f -print0 | while IFS= read -r -d '' f; do
+# Programs in Resources are signed one by one, then the frameworks; the app at the end.
+programs="$app/Contents/Resources/programs"
+find "$programs" -type f -print0 | while IFS= read -r -d '' f; do
   case "$(file -b "$f")" in Mach-O*) "${sign[@]}" "$f" 2>/dev/null ;; esac
 done
+"${sign[@]}" --entitlements "$here/oad-device.entitlements" "$programs/oad-device/oad-device" 2>/dev/null
+"${sign[@]}" "$app/Contents/Frameworks"/* 2>/dev/null
 "${sign[@]}" --entitlements "$here/../app/macos/Runner/Release.entitlements" "$app"
 codesign --verify --deep --strict "$app"
+python3 "$here/check_programs.py" "$programs"     # once more: a signature also takes rights away
 
 ln -s /Applications "$work/image/Applications"
 image="$out/OpenANC-Designer-$version-macos.dmg"

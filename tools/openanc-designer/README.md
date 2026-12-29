@@ -140,7 +140,8 @@ package/windows.sh 输出文件夹      # OpenANC-Designer-<版本>-windows-x64.
 - 应用图标的原图是 `icon.svg`，改了以后运行 `icon.sh`。
 - 用 python.org 的 Python 才能得到同时支持 Intel 和 Apple 芯片的程序；CI 用的就是它。
 - 第三方许可证放在安装后的 `licenses/` 文件夹（macOS 在 App 的 `Contents/Resources/` 里）。
-- macOS 签名和公证：设置 `SIGN_ID` 和 `NOTARY_PROFILE`，见 `macos.sh` 开头。
+- macOS 签名和公证：设置 `SIGN_ID` 和 `NOTARY_PROFILE`，见 `macos.sh` 开头。CI 打的包没有签名；发布时用 `APP` 给它签名。
+- `check_windows.sh` 安装、启动、测量再卸载，CI 每次都跑。
 
 `package/` builds the installers for macOS and Windows; users need no Python. CI builds both on each change.
 
