@@ -9,6 +9,7 @@
 #include <errno.h>
 #include <stdlib.h>
 #include <string.h>
+#include <wchar.h>
 #include <windows.h>
 
 #include "oad_os.h"
@@ -27,7 +28,15 @@ static int widen(const char *s, wchar_t out[WIDE_MAX])
 FILE *oad_fopen(const char *path, const char *mode)
 {
     wchar_t p[WIDE_MAX], m[WIDE_MAX];
-    return widen(path, p) != 0 || widen(mode, m) != 0 ? NULL : _wfopen(p, m);
+    if (widen(path, p) != 0 || widen(mode, m) != 0) {
+        return NULL;
+    }
+    if (mode[0] == 'w' && strchr(mode, 'b') == NULL) { /* the same bytes on every system: \n stays \n */
+        size_t n = wcslen(m);
+        m[n] = L'b';
+        m[n + 1u] = L'\0';
+    }
+    return _wfopen(p, m);
 }
 
 int oad_mkdir(const char *path)

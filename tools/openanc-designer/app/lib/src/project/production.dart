@@ -3,9 +3,10 @@
 import 'verification.dart';
 
 /// The parameter header for firmware that is sold, out of the debug version of a design: the same parameters
-/// without the line that keeps them out of such firmware, and with what was measured. Null when [debug] is not
-/// a header as the core writes it.
-String? productionHeader(String debug, List<FittingCheck> checks, DateTime at) {
+/// without the line that keeps them out of such firmware, and with what was measured. Null when [exported] is not
+/// a header as the core writes it (an editor or git may have changed the ends of the lines).
+String? productionHeader(String exported, List<FittingCheck> checks, DateTime at) {
+  final debug = exported.replaceAll('\r\n', '\n');
   const note =
       ' * Debug export: designed from measurements, not yet measured on the earphone. It compiles only\n'
       ' * into development firmware.\n';

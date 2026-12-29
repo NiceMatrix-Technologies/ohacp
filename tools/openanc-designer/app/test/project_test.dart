@@ -65,6 +65,8 @@ void main() {
     expect(production, isNot(contains('#error')));
     expect(production, isNot(contains('DEV_MODE')));
     expect(production, contains('2027-01-02'));
+    expect(debug, isNot(contains('\r')), reason: 'the same bytes on every system');
+    expect(productionHeader(debug.replaceAll('\n', '\r\n'), checks, DateTime.utc(2027, 1, 2)), production);
     expect(production, contains('-23.0 dB on average'));
     expect(production, contains('largest amplification 1.5 dB'));
     String parameters(String header) => header.substring(header.indexOf('#define OHACP_ANC_TEST_EARPHONE_DESIGN'));
