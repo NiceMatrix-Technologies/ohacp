@@ -62,7 +62,7 @@ class Device extends ChangeNotifier {
         ...helper.skip(1),
         'serve',
         project,
-      ], workingDirectory: project);
+      ], workingDirectory: simulated ? project : null);
       process.stderr.drain<void>().ignore();
       process.stdin.done.ignore();
       process.stdout
