@@ -5,7 +5,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
-import 'package:path/path.dart' as p;
+
+import 'programs.dart';
 
 enum DeviceState { off, searching, binding, connected }
 
@@ -25,10 +26,14 @@ typedef Progress = void Function(bool fetching, double done);
 /// The earphone, held by the helper program (device/oad_device.py serve): it speaks the protocol, this only
 /// passes on commands and events.
 class Device extends ChangeNotifier {
-  Device({List<String>? helper}) : helper = helper ?? _bundled();
+  Device({List<String>? helper, this.simulated = false}) : helper = helper ?? Programs.ofApp().earphone;
+
+  /// The simulated earphone of the example project (../learn/example.dart).
+  Device.simulated(String project) : this(helper: Programs.ofApp().simulated(project), simulated: true);
 
   /// The program and its first arguments; `serve PROJECT` follows.
   final List<String> helper;
+  final bool simulated;
 
   DeviceState state = DeviceState.off;
   String model = '', firmware = '';
@@ -44,14 +49,6 @@ class Device extends ChangeNotifier {
   Completer<void>? _connecting;
   final _waiting = <int, ({Completer<Map<String, dynamic>> done, Progress? progress})>{};
   int _id = 0;
-
-  /// Next to the app; OAD_DEVICE names another one during development.
-  static List<String> _bundled() {
-    final other = Platform.environment['OAD_DEVICE'];
-    if (other != null) return other.split(' ');
-    final name = Platform.isWindows ? 'oad-device.exe' : 'oad-device';
-    return [p.join(p.dirname(Platform.resolvedExecutable), name), '--ble'];
-  }
 
   /// Connects to the earphone of the project, and binds it the first time.
   Future<void> connect(String project) async {

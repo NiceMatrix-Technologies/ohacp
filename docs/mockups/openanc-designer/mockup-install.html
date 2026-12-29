@@ -1,0 +1,60 @@
+<!doctype html>
+<!-- SPDX-FileCopyrightText: 2026 NiceMatrix Technologies Inc. and the OHACP contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Mockup: what users see of the installed app: icon, installers, the Bluetooth request of macOS, and the example
+     project with its simulated earphone. The icons are drawn by icons.py. -->
+<html lang="zh"><head><meta charset="utf-8"><title>OpenANC Designer</title><link rel="stylesheet" href="mockup.css">
+<style>
+body { display:block; padding:44px 52px; width:1232px; }
+h1 { font-size:1.5rem; margin-bottom:6px; } .lead { color:var(--text2); font-size:.9rem; margin-bottom:26px; }
+h2.s { font-size:1.12rem; margin:34px 0 14px; } .parts { display:flex; gap:22px; align-items:flex-start; }
+.card { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:20px 22px; flex:1 1 0; min-width:0; }
+.card h3 { font-size:.95rem; margin-bottom:4px; } .card p { font-size:.8rem; color:var(--text2); line-height:1.55; }
+.icons { display:flex; align-items:flex-end; gap:12px; margin:10px 0 12px; } .dark { background:#1E293B; border-radius:12px; padding:8px; line-height:0; }
+.tag { display:inline-block; font-size:.7rem; font-weight:650; color:#1D4ED8; background:#DBEAFE; border-radius:999px; padding:2px 9px; margin-left:6px; }
+.mac { border-radius:12px; background:#ECECEC; box-shadow:0 10px 30px rgba(15,23,42,.18); border:1px solid #D4D4D4; }
+.title { display:flex; align-items:center; gap:7px; padding:10px 12px; font-size:.78rem; font-weight:600; color:#333; }
+.title i { width:11px; height:11px; border-radius:50%; background:#FF5F57; } .title i+i { background:#FEBC2E; } .title i+i+i { background:#28C840; } .title b { flex:1; text-align:center; margin-right:52px; font-weight:600; }
+.image { background:#fff; border-radius:0 0 12px 12px; height:178px; display:flex; align-items:center; justify-content:space-around; text-align:center; font-size:.76rem; }
+.folder { width:84px; height:66px; background:#5AB2F7; border-radius:8px; margin:10px auto 14px; position:relative; color:#fff; font-size:1.6rem; line-height:66px; } .folder:before { content:""; position:absolute; top:-8px; left:0; width:36px; height:14px; background:#5AB2F7; border-radius:6px 6px 0 0; }
+.ask { width:270px; padding:18px 18px 16px; text-align:center; } .ask b { display:block; font-size:.86rem; line-height:1.4; margin:8px 0 6px; } .ask p { font-size:.75rem; line-height:1.45; color:#333; }
+.ask .b { display:flex; gap:8px; margin-top:14px; } .ask .b span { flex:1; background:#D6D6D6; border-radius:8px; font-size:.78rem; padding:6px 0; font-weight:500; }
+.wiz { width:470px; background:#fff; border:1px solid #BDBDBD; box-shadow:0 10px 30px rgba(15,23,42,.18); font-size:.78rem; }
+.wiz .t { display:flex; align-items:center; gap:8px; padding:7px 10px; background:#F3F3F3; } .wiz .h { display:flex; justify-content:space-between; padding:12px 18px; border-bottom:1px solid #DDD; }
+.wiz .h b { display:block; font-size:.84rem; } .wiz .h span { color:#444; } .wiz .m { padding:16px 30px; height:92px; line-height:1.7; } .wiz .f { background:#F3F3F3; border-top:1px solid #DDD; padding:10px 14px; display:flex; justify-content:flex-end; gap:8px; }
+.wiz .f span { border:1px solid #ADADAD; background:#FDFDFD; padding:4px 18px; border-radius:4px; } .wiz .f .d { border-color:#0067C0; }
+.dialog { width:auto; border:1px solid var(--border); box-shadow:0 10px 30px rgba(15,23,42,.14); } .learn { display:flex; justify-content:space-between; align-items:center; gap:14px; }
+</style></head><body>
+<h1>OpenANC Designer 安装包</h1>
+<div class="lead">装上就能用，不用装 Python 或其他工具。macOS 12 以上（Intel 和 Apple 芯片），Windows 10 / 11（64 位）。</div>
+
+<h2 class="s">1. 图标：选定 A</h2>
+<div class="parts">
+ <div class="card"><h3>A 噪声抵消<span class="tag">选定</span></h3><div class="icons"><img src="icon-a.svg" width="120"><img src="icon-a.svg" width="56"><img src="icon-a.svg" width="28"><span class="dark"><img src="icon-a.svg" width="56"></span></div><p>白色是噪声，浅蓝是反相的声音，合在一起变成安静的直线。</p></div>
+ <div class="card"><h3>B 耳机</h3><div class="icons"><img src="icon-b.svg" width="120"><img src="icon-b.svg" width="56"><img src="icon-b.svg" width="28"><span class="dark"><img src="icon-b.svg" width="56"></span></div><p>一眼看出和耳机有关，但看不出是调降噪的工具。</p></div>
+ <div class="card"><h3>C 降噪曲线</h3><div class="icons"><img src="icon-c.svg" width="120"><img src="icon-c.svg" width="56"><img src="icon-c.svg" width="28"><span class="dark"><img src="icon-c.svg" width="56"></span></div><p>App 里的曲线和滤波器。像均衡器，容易认错。</p></div>
+</div>
+
+<h2 class="s">2. macOS：拖进“应用程序”，第一次连样机时系统会问一次蓝牙权限</h2>
+<div class="parts">
+ <div class="mac" style="flex:1"><div class="title"><i></i><i></i><i></i><b>OpenANC Designer</b></div><div class="image"><div><img src="icon-a.svg" width="100"><div>OpenANC Designer</div></div><div><div class="folder">A</div><div>Applications</div></div></div></div>
+ <div class="mac ask"><img src="icon-a.svg" width="56"><b>“OpenANC Designer”想要使用蓝牙</b><p>用来连接耳机样机：测量，以及装入降噪参数。</p><div class="b"><span>不允许</span><span>好</span></div></div>
+ <div class="mac ask"><img src="icon-a.svg" width="56"><b>“OpenANC Designer” would like to use Bluetooth</b><p>Connects to the sample earphone, to measure with it and to load ANC parameters into it.</p><div class="b"><span>Don’t Allow</span><span>OK</span></div></div>
+</div>
+
+<h2 class="s">3. Windows：标准安装向导，中文和英文，不需要管理员权限</h2>
+<div class="parts">
+ <div class="wiz"><div class="t"><img src="icon-a.svg" width="18">安装 - OpenANC Designer</div><div class="h"><div><b>选择附加任务</b><span>您想要安装程序执行哪些附加任务？</span></div><img src="icon-a.svg" width="40"></div><div class="m">附加快捷方式：<br>☐ 创建桌面快捷方式</div><div class="f"><span class="d">下一步</span><span>取消</span></div></div>
+ <div class="note" style="flex:1;padding:16px 22px;font-size:.84rem"><h3>说明</h3><ul><li>向导里的文字是安装工具 Inno Setup 自带的，我们不另写。</li><li>卸载时不删除用户的工程。</li><li>安装包里附带所有第三方软件的许可证。</li></ul></div>
+</div>
+
+<h2 class="s">4. 示例工程自动接上模拟耳机，没有样机也能把四步练完</h2>
+<div class="parts">
+ <div class="card"><h3>开始页的说明</h3><div class="learn" style="margin-top:12px"><div><div style="font-size:.86rem;font-weight:600">示例工程</div><div class="hint">合成的耳机，数据都是算出来的。不用真耳机，就能把四步练一遍。</div></div><span class="btn" style="border:1px solid var(--border)">打开</span></div>
+ <div class="learn" style="margin-top:16px;border-top:1px solid var(--border);padding-top:14px"><div><div style="font-size:.86rem;font-weight:600">Example project</div><div class="hint">A synthetic earphone with calculated data. Practise all four steps without a real one.</div></div><span class="btn" style="border:1px solid var(--border)">Open</span></div></div>
+ <div class="dialog" style="flex:1"><h2>连接样机</h2><p>示例工程接的是模拟耳机，不用真耳机。</p>
+  <div class="stage"><span class="s y">✓</span><div>找到耳机</div></div><div class="stage"><span class="s r">●</span><div>绑定这台电脑</div></div><div class="stage"><span class="s w">○</span><div>检查调试功能</div></div></div>
+ <div class="dialog" style="flex:1"><h2>Connect the sample</h2><p>The example project has a simulated earphone. You do not need a real one.</p>
+  <div class="stage"><span class="s y">✓</span><div>Find the earphone</div></div><div class="stage"><span class="s r">●</span><div>Bind this computer</div></div><div class="stage"><span class="s w">○</span><div>Check the debug functions</div></div></div>
+</div>
+</body></html>

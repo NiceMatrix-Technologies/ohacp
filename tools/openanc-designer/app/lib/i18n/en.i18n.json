@@ -278,6 +278,7 @@
     "button": "Connect",
     "title": "Connect the sample",
     "hint": "Turn the earphone on and keep it near the computer. It needs debug firmware with the key of this project.",
+    "hintSimulated": "The example project has a simulated earphone. You do not need a real one.",
     "find": "Find the earphone",
     "found": "{model} · debug firmware {version}",
     "bind": "Bind this computer",
@@ -392,7 +393,7 @@
     "guide": "Tuning guide",
     "guideHint": "What you need, how each step works, what to change when a result is poor",
     "example": "Example project",
-    "exampleHint": "Synthetic data, not a real earphone. Practise designing and reading results without one.",
+    "exampleHint": "A synthetic earphone with calculated data. Practise all four steps without a real one.",
     "failed": "Cannot open {path}"
   }
 }

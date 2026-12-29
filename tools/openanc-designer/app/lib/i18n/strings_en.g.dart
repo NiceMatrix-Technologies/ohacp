@@ -944,6 +944,9 @@ class Translations$connect$en {
 	/// en: 'Turn the earphone on and keep it near the computer. It needs debug firmware with the key of this project.'
 	String get hint => 'Turn the earphone on and keep it near the computer. It needs debug firmware with the key of this project.';
 
+	/// en: 'The example project has a simulated earphone. You do not need a real one.'
+	String get hintSimulated => 'The example project has a simulated earphone. You do not need a real one.';
+
 	/// en: 'Find the earphone'
 	String get find => 'Find the earphone';
 
@@ -1304,8 +1307,8 @@ class Translations$learn$en {
 	/// en: 'Example project'
 	String get example => 'Example project';
 
-	/// en: 'Synthetic data, not a real earphone. Practise designing and reading results without one.'
-	String get exampleHint => 'Synthetic data, not a real earphone. Practise designing and reading results without one.';
+	/// en: 'A synthetic earphone with calculated data. Practise all four steps without a real one.'
+	String get exampleHint => 'A synthetic earphone with calculated data. Practise all four steps without a real one.';
 
 	/// en: 'Cannot open {path}'
 	String failed({required Object path}) => 'Cannot open ${path}';
@@ -1571,6 +1574,7 @@ extension on Translations {
 			'connect.button' => 'Connect',
 			'connect.title' => 'Connect the sample',
 			'connect.hint' => 'Turn the earphone on and keep it near the computer. It needs debug firmware with the key of this project.',
+			'connect.hintSimulated' => 'The example project has a simulated earphone. You do not need a real one.',
 			'connect.find' => 'Find the earphone',
 			'connect.found' => ({required Object model, required Object version}) => '${model} · debug firmware ${version}',
 			'connect.bind' => 'Bind this computer',
@@ -1673,7 +1677,7 @@ extension on Translations {
 			'learn.guide' => 'Tuning guide',
 			'learn.guideHint' => 'What you need, how each step works, what to change when a result is poor',
 			'learn.example' => 'Example project',
-			'learn.exampleHint' => 'Synthetic data, not a real earphone. Practise designing and reading results without one.',
+			'learn.exampleHint' => 'A synthetic earphone with calculated data. Practise all four steps without a real one.',
 			'learn.failed' => ({required Object path}) => 'Cannot open ${path}',
 			_ => null,
 		};

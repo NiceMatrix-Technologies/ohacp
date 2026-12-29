@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:openanc_designer/src/advice/advice.dart';
 import 'package:openanc_designer/src/advice/advisor.dart';
+import 'package:openanc_designer/src/device/device.dart';
 import 'package:openanc_designer/src/learn/example.dart';
 import 'package:openanc_designer/src/learn/guide.dart';
 import 'package:openanc_designer/src/project/project.dart';
@@ -24,6 +25,20 @@ void main() {
       file.deleteSync();
     }
   });
+
+  test('the example project practises with its own simulated earphone', () async {
+    final folder = Directory.systemTemp.createTempSync('oad-example');
+    addTearDown(() => folder.deleteSync(recursive: true));
+    final example = Directory('${folder.path}/engineer\'s 示例')..createSync();
+    await Example.copy(example.path);
+    final device = Device.simulated(example.path);
+    await device.connect(example.path);
+    expect(device.simulated, isTrue);
+    final result = await device.run('noise', values: {'fitting': 6, 'seconds': 5});
+    expect(File(result['wav'] as String).existsSync(), isTrue);
+    await device.disconnect();
+    expect(File('${example.path}/simulated-earphone.bin').existsSync(), isTrue);
+  }, skip: Platform.environment['OAD_PROGRAMS'] == null ? 'OAD_PROGRAMS is not set: run tool/test.sh' : null);
 
   test('the example opens, has something left to do, and keeps what was changed', () async {
     final folder = Directory.systemTemp.createTempSync('oad-example');

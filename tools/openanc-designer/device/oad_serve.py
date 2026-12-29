@@ -183,6 +183,9 @@ class Server:
 
 
 def serve(options, connect):
+    for stream in (sys.stdin, sys.stdout):
+        if hasattr(stream, "reconfigure"):          # Windows would use its own code page
+            stream.reconfigure(encoding="utf-8")
     out, sys.stdout = sys.stdout, sys.stderr        # nothing else may print between the events
     server = Server(options, out, sys.stdin)
     transport, searching = None, True

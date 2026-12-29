@@ -436,6 +436,7 @@ class _Translations$connect$zh implements Translations$connect$en {
 	@override String get button => '连接样机';
 	@override String get title => '连接样机';
 	@override String get hint => '请打开耳机，放在电脑旁边。样机要刷调试固件，并编进本工程的密钥。';
+	@override String get hintSimulated => '示例工程接的是模拟耳机，不用真耳机。';
 	@override String get find => '找到耳机';
 	@override String found({required Object model, required Object version}) => '${model} · 调试固件 ${version}';
 	@override String get bind => '绑定这台电脑';
@@ -592,7 +593,7 @@ class _Translations$learn$zh implements Translations$learn$en {
 	@override String get guide => '调试指南';
 	@override String get guideHint => '要准备什么、每一步怎么做、效果不好时改哪里';
 	@override String get example => '示例工程';
-	@override String get exampleHint => '合成的数据，不是真耳机。不用连接耳机，就能练习设计和看结果。';
+	@override String get exampleHint => '合成的耳机，数据都是算出来的。不用真耳机，就能把四步练一遍。';
 	@override String failed({required Object path}) => '打不开：${path}';
 }
 
@@ -856,6 +857,7 @@ extension on TranslationsZh {
 			'connect.button' => '连接样机',
 			'connect.title' => '连接样机',
 			'connect.hint' => '请打开耳机，放在电脑旁边。样机要刷调试固件，并编进本工程的密钥。',
+			'connect.hintSimulated' => '示例工程接的是模拟耳机，不用真耳机。',
 			'connect.find' => '找到耳机',
 			'connect.found' => ({required Object model, required Object version}) => '${model} · 调试固件 ${version}',
 			'connect.bind' => '绑定这台电脑',
@@ -958,7 +960,7 @@ extension on TranslationsZh {
 			'learn.guide' => '调试指南',
 			'learn.guideHint' => '要准备什么、每一步怎么做、效果不好时改哪里',
 			'learn.example' => '示例工程',
-			'learn.exampleHint' => '合成的数据，不是真耳机。不用连接耳机，就能练习设计和看结果。',
+			'learn.exampleHint' => '合成的耳机，数据都是算出来的。不用真耳机，就能把四步练一遍。',
 			'learn.failed' => ({required Object path}) => '打不开：${path}',
 			_ => null,
 		};

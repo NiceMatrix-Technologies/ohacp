@@ -3,14 +3,15 @@
 给方案商声学工程师用的主动降噪调试工具（[ADR-0014](../../docs/adr/0014-openanc-designer-and-debug-channel.md)，样稿 [`docs/mockups/openanc-designer/`](../../docs/mockups/openanc-designer/)）：样机戴在人工耳上测量各条声学通路 → 设计前馈、反馈、音乐补偿滤波器 → 装到样机上实测 → 导出 OpenANC 引擎（`dsp/ohacp_anc.h`）的参数，编进固件。
 The ANC tuning tool for earphone makers: measure on an ear simulator, design, verify on the sample, export OpenANC engine parameters.
 
-**第一次用？** 先看[调试指南](app/assets/guide/tuning-guide.zh.md)（[English](app/assets/guide/tuning-guide.en.md)）：要准备什么、固件怎么接、四步怎么做、效果不好时改哪里。没有耳机也能练习：`practice.sh` 打开[示例工程](app/assets/example/)，并接上模拟的耳机。
-New here? Read the [tuning guide](app/assets/guide/tuning-guide.en.md), and practise without hardware with `practice.sh`.
+**第一次用？** 先看[调试指南](app/assets/guide/tuning-guide.zh.md)（[English](app/assets/guide/tuning-guide.en.md)）：要准备什么、固件怎么接、四步怎么做、效果不好时改哪里。没有耳机也能练习：在 App 的开始页打开[示例工程](app/assets/example/)，它会接上模拟的耳机。
+New here? Read the [tuning guide](app/assets/guide/tuning-guide.en.md), and practise without hardware with the example project of the app.
 
 | 部分 | 内容 | 状态 |
 |---|---|---|
 | `core/` | 计算核心（C99，双精度，接口全是定长结构，桌面 App 经 FFI 调用） | 可用 |
 | `cli/` | 命令行 `openanc-designer`：读工程文件夹、设计、导出参数头文件和报告 | 可用 |
-| `app/` | 桌面 App，Flutter（Windows、macOS），界面按样稿 | 四步都能走完：新建工程、连接样机、测量、设计、装到样机上实测、保护测试、导出；只在模拟的耳机上测过。人工耳声卡和导入文件还没做，所以通透只能用已有的测量文件；还没有打包成安装程序 |
+| `app/` | 桌面 App，Flutter（Windows、macOS），界面按样稿 | 四步都能走完：新建工程、连接样机、测量、设计、装到样机上实测、保护测试、导出；只在模拟的耳机上测过。人工耳声卡和导入文件还没做，所以通透只能用已有的测量文件 |
+| `package/` | 安装包：macOS 磁盘映像、Windows 安装程序，不用另装 Python | CI 每次改动都生成；没有发布者签名，系统会提醒 |
 | `device/` | 用蓝牙连接样机：测量通路、装入设计试听、比较降噪前后、录下保护测试（协议 3.13，需要调试固件） | 可用；只在模拟的耳机上测过，还没有连过真耳机 |
 
 ## 计算核心 / Core（`core/include/oad.h`）
@@ -116,7 +117,7 @@ Development firmware only. `bind` and `key` once per project; for each fitting `
 ```bash
 cd app
 flutter pub get && dart run slang                 # 第一次，以及改了 lib/i18n/*.json 之后
-flutter run -d macos                              # 或 -d windows；加 -a 工程文件夹 直接打开一个工程
+tool/run.sh                                       # macOS：运行 App，示例工程接模拟耳机；加上工程文件夹就直接打开它
 tool/test.sh                                      # 分析和测试；SHOTS=文件夹 时把每个页面存成图片
 ```
 
@@ -126,7 +127,22 @@ tool/test.sh                                      # 分析和测试；SHOTS=文�
 - 保护测试录 10 秒：200 Hz 以上、内侧麦克风比外侧大 10 dB 以上的单音算啸叫，最长不超过 100 毫秒，并且现场没有听到啸叫或破音，才算通过。100 毫秒是暂定的，要等真耳机实测后校准。
 - 重测时，旧文件移到 `replaced/<编号>/`，不删除。
 - 建议（`lib/src/advice/`）：改设置的建议先在工程的副本上重新设计一遍，抬升因此达标，或平均降噪多 2 dB 以上，才会显示。判断标准还没有用真耳机校准过。
-- 开发时用环境变量 `OAD_DEVICE` 指定连接样机的程序，例如 `python3 …/device/oad_device.py --ble`。
+- App 附带两个程序：连接样机的 `oad-device` 和示例工程用的模拟耳机（`lib/src/device/programs.dart`）。开发时用环境变量 `OAD_PROGRAMS` 指定它们所在的文件夹；`tool/run.sh` 会准备好。
+
+## 安装包 / Installers（`package/`）
+
+```bash
+package/macos.sh 输出文件夹        # OpenANC-Designer-<版本>-macos.dmg；要 Xcode、CMake、Python 3.14
+package/windows.sh 输出文件夹      # OpenANC-Designer-<版本>-windows-x64.exe；在 Git Bash 里运行，要 Visual Studio、MinGW gcc、Inno Setup 6
+```
+
+- `programs.sh` 用 PyInstaller 把 `device/oad_device.py`、Python 和 `bleak` 打成一个文件夹，再编译模拟耳机，然后用 `check_programs.py` 真的测一次。Python 软件包的版本和校验值锁在 `requirements.txt`。
+- 应用图标的原图是 `icon.svg`，改了以后运行 `icon.sh`。
+- 用 python.org 的 Python 才能得到同时支持 Intel 和 Apple 芯片的程序；CI 用的就是它。
+- 第三方许可证放在安装后的 `licenses/` 文件夹（macOS 在 App 的 `Contents/Resources/` 里）。
+- macOS 签名和公证：设置 `SIGN_ID` 和 `NOTARY_PROFILE`，见 `macos.sh` 开头。
+
+`package/` builds the installers for macOS and Windows; users need no Python. CI builds both on each change.
 
 ## 测试 / Tests
 

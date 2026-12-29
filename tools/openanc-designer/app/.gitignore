@@ -46,3 +46,7 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Written by each build
+macos/Flutter/GeneratedPluginRegistrant.swift
+windows/flutter/generated_*

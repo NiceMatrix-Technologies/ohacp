@@ -23,6 +23,16 @@ TEXT = {
 REQUIRED = {"INFO": {"read"}, "RX": {"write"}, "TX": {"notify"}}
 
 
+def versions():
+    """The version of bleak and the system's Bluetooth interface that it uses here."""
+    from importlib.metadata import version
+
+    from bleak.backends.client import get_platform_client_backend_type
+    from bleak.backends.scanner import get_platform_scanner_backend_type
+    get_platform_client_backend_type()
+    return f"bleak {version('bleak')}, {get_platform_scanner_backend_type()[1]}"
+
+
 class BleTransport(Transport):
     jitter_ms = 60
 

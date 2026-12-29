@@ -1,13 +1,13 @@
 # SPDX-FileCopyrightText: 2026 NiceMatrix Technologies Inc. and the OHACP contributors
 # SPDX-License-Identifier: Apache-2.0
-# The desktop app of OpenANC Designer on Windows and macOS: analysis, tests, release build. When something it is
-# made of changes, and by hand (gh workflow run designer-app.yml).
+# The desktop app of OpenANC Designer on Windows and macOS: analysis, tests, installers (kept as artifacts, not signed
+# by a publisher). When something it is made of changes, and by hand (gh workflow run designer-app.yml).
 name: OpenANC Designer app
 
 on:
   push:
     branches: [main]
-    paths: &paths ["tools/openanc-designer/**", "dsp/**", ".fvmrc", ".github/workflows/designer-app.yml"]
+    paths: &paths ["tools/openanc-designer/**", "dsp/**", "tools/conformance/ohct/**", "tools/ohacp-periph/**", ".fvmrc", ".github/workflows/designer-app.yml"]
   pull_request:
     paths: *paths
   workflow_dispatch:
@@ -44,4 +44,12 @@ jobs:
       - run: dart run slang && git diff --exit-code lib/i18n
       - run: flutter analyze
       - run: flutter test
-      - run: flutter build ${{ matrix.target }} --release
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with: { python-version: "3.14" }
+      - name: Installer
+        run: PYTHON=python ../package/${{ matrix.target }}.sh "$RUNNER_TEMP/installer"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: designer-${{ matrix.target }}
+          path: ${{ runner.temp }}/installer/*
+          if-no-files-found: error

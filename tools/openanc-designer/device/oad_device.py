@@ -14,6 +14,7 @@ The recordings stay in PROJECT/recordings/; nothing in the project is ever overw
 that of tools/conformance. Python >= 3.9; standard library only, except for --ble (pip install bleak).
 """
 import argparse
+import platform
 import shlex
 import shutil
 import sys
@@ -70,8 +71,17 @@ def cmd_compare(ear, options):
           "of the outside noise.")
 
 
+class About(argparse.Action):
+    """Prints the versions this program runs with; fails when its Bluetooth client is incomplete."""
+
+    def __call__(self, parser, *_):
+        from ohct.ble import versions
+        print(f"Python {platform.python_version()} {platform.machine()}, {versions()}")
+        parser.exit()
+
 def arguments(argv):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--about", action=About, nargs=0, help="the versions of Python and of the Bluetooth client")
     where = p.add_mutually_exclusive_group(required=True)
     where.add_argument("--ble", action="store_true", help="an earphone over Bluetooth LE")
     where.add_argument("--pipe", metavar="COMMAND", help="a simulated device (tools/ohacp-periph/pipe)")

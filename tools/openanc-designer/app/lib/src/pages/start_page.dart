@@ -55,7 +55,8 @@ class _StartPageState extends State<StartPage> {
       _busy = true;
       _failure = null;
     });
-    final navigator = Navigator.of(context), project = Project(folder), device = Device();
+    final navigator = Navigator.of(context), project = Project(folder);
+    final device = p.equals(folder, _exampleFolder) ? Device.simulated(folder) : Device();
     try {
       if (create) await Project.create(folder);
       await project.open();
@@ -136,9 +137,11 @@ class _StartPageState extends State<StartPage> {
     }
   }
 
+  String get _exampleFolder =>
+      widget.recents?.example ?? p.join(Directory.systemTemp.path, 'openanc-designer', 'example');
+
   Future<void> _example() async {
-    final folder = widget.recents?.example ?? p.join(Directory.systemTemp.path, 'openanc-designer', 'example');
-    final messenger = ScaffoldMessenger.of(context), t = context.t;
+    final folder = _exampleFolder, messenger = ScaffoldMessenger.of(context), t = context.t;
     try {
       await Example.copy(folder);
     } on FileSystemException {

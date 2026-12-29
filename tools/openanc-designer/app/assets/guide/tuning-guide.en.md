@@ -124,11 +124,7 @@ Change one thing at a time, save a version, and measure. If you change several a
 
 You can go through all four steps without an earphone. [`example/`](../example/) is a project of a **synthetic earphone**: its sound is calculated and stands for no real one. Five fittings are measured and one design is saved; one check and two protection tests are left for you.
 
-```bash
-tools/openanc-designer/practice.sh      # macOS; the first time it compiles for some minutes
-```
-
-It copies the example to the folder "OpenANC practice" and opens the app with a simulated earphone. Putting it on, the noise and the hand over the earphone are simulated too; you only use the app. Try this:
+Open the example project on the first page and press "Connect": the app connects to a simulated earphone. Putting it on, the noise and the hand over the earphone are simulated too; you only use the app. Try this:
 
 1. In "Measure", find the fitting that leaks, and see how much less bass it has.
 2. In "Design", change feedforward from 6 to 2 sections, and watch the fit error and the predicted reduction.

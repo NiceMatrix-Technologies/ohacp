@@ -11,6 +11,8 @@ trap 'rm -rf "$work"' EXIT
 cmake -S "$root" -B "$work/build" -DCMAKE_BUILD_TYPE=Release >/dev/null
 cmake --build "$work/build" --parallel "$(getconf _NPROCESSORS_ONLN)" --target ohacp-periph-pipe-anc >/dev/null
 earphone="$(find "$work/build" -name ohacp-periph-pipe-anc -type f | head -1)"
+"$root/tools/openanc-designer/app/tool/programs.sh" "$work/programs" "$earphone"
+export OAD_PROGRAMS="$work/programs"
 export OAD_TEST_DEVICE="python3|$root/tools/openanc-designer/device/oad_device.py|--pipe|$earphone --quiet --seed 5 --spool-bytes 65000 --flash-kib 4096"
 flutter pub get
 dart run slang

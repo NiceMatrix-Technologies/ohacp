@@ -1,0 +1,23 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "NSBluetoothAlwaysUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connects to the sample earphone, to measure with it and to load ANC parameters into it."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用来连接耳机样机：测量，以及装入降噪参数。"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

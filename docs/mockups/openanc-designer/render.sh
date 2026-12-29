@@ -15,3 +15,5 @@ render mockup 1700
 render mockup-more 3330
 render mockup-verify 1700
 render mockup-advice 2030
+"$chrome" ${CHROME_FLAGS:-} --headless=new --disable-gpu --hide-scrollbars --force-device-scale-factor=2 \
+  --window-size=1232,1375 --screenshot="$here/mockup-install.png" "file://$here/mockup-install.html"

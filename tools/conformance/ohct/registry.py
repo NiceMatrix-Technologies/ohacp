@@ -2,9 +2,12 @@
 # SPDX-License-Identifier: Apache-2.0
 """Protocol numbers from spec/registry/registry.json: OP.HELLO, EV.CALL_STATE, ST.OK, ..."""
 import json
+import sys
 from pathlib import Path
 
-PATH = Path(__file__).resolve().parents[3] / "spec" / "registry" / "registry.json"
+# PyInstaller names the folder where a packaged program has its files.
+ROOT = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parents[3]))
+PATH = ROOT / "spec" / "registry" / "registry.json"
 _REG = json.loads(PATH.read_text(encoding="utf-8"))
 UUID = _REG["uuids"]
 

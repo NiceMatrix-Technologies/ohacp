@@ -13,8 +13,18 @@
 | Flutter、`material_ui`、`file_selector`、`path`、`markdown`、`ffi`、`hooks`、`code_assets`、`native_toolchain_c` | 界面、选择文件、编译和调用 C 核心 | BSD-3-Clause |
 | `slang`、`slang_flutter` | 多语言文字 | MIT |
 
-`tools/openanc-designer/app/macos/` 和 `windows/`（包括应用图标）由 `flutter create` 生成，改动很少，保留 Flutter 的许可证：[`flutter/LICENSE`](flutter/LICENSE)（BSD-3-Clause，Copyright 2014 The Flutter Authors）。
+`tools/openanc-designer/app/macos/` 和 `windows/`由 `flutter create` 生成，改动很少，保留 Flutter 的许可证：[`flutter/LICENSE`](flutter/LICENSE)（BSD-3-Clause，Copyright 2014 The Flutter Authors）。
 
 ## Python 工具用到的软件包
 
 `tools/conformance` 和 `tools/openanc-designer/device` 连接真耳机时需要 [`bleak`](https://github.com/hbldh/bleak)（MIT），由使用者自己安装，不在本仓库里。其余只用 Python 标准库。
+
+OpenANC Designer 的安装包带有下面这些程序，版本锁在 `tools/openanc-designer/package/requirements.txt`，许可证原文随安装包一起交付：
+
+| 软件 | 许可证 |
+|---|---|
+| Python | PSF-2.0 |
+| `bleak`、PyObjC（macOS）、`winrt-*`（Windows） | MIT |
+| `typing-extensions`（Windows） | PSF-2.0 |
+| PyInstaller 的启动程序 | GPL-2.0，附带例外：打包出来的程序不受 GPL 约束 |
+| Microsoft Visual C++ 运行库（Windows） | Visual Studio 许可条款允许随程序分发 |

@@ -16,7 +16,7 @@
 | [0011](0011-nano-profile.md) | 最低档（Nano）固件配置 | 已接受，已实现 |
 | [0012](0012-integration-options.md) | 集成选配：按芯片资源选功能 | 已接受 |
 | [0013](0013-noise-control.md) | 降噪与主动降噪 | 已接受，降噪模块已实现 |
-| [0014](0014-openanc-designer-and-debug-channel.md) | OpenANC Designer 与 ANC 调试通道 | 已接受，已实现，声卡录放和安装包待做，待真耳机实测 |
+| [0014](0014-openanc-designer-and-debug-channel.md) | OpenANC Designer 与 ANC 调试通道 | 已接受，已实现，声卡录放待做，待真耳机实测 |
 | [0015](0015-call-recording-notice.md) | 通话录音提示 | 已接受，协议与固件已实现 |
 | [0016](0016-app-sdk-closed-source.md) | App SDK 不开源，两个仓库 | 已接受 |
 | [0017](0017-tws-role-switch.md) | 左右耳切换（TWS） | 已接受，已实现，待真耳机实测 |

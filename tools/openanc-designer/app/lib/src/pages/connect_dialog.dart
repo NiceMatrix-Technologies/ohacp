@@ -72,7 +72,10 @@ class _ConnectDialogState extends State<ConnectDialog> {
           if (failure != null) Button(t.connect.retry, primary: true, onPressed: _connect),
         ],
         children: [
-          Text(t.connect.hint, style: Styles.body.copyWith(color: Tokens.textSecondary)),
+          Text(
+            d.simulated ? t.connect.hintSimulated : t.connect.hint,
+            style: Styles.body.copyWith(color: Tokens.textSecondary),
+          ),
           StageLine(
             mark(found, true),
             t.connect.find,
