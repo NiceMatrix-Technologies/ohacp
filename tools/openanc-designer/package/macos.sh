@@ -6,7 +6,8 @@
 # needs, Flutter (.fvmrc) and Xcode.
 #   SIGN_ID         a "Developer ID Application" identity; without it the app is signed for this computer only and
 #                   macOS asks other users to allow it in the system settings
-#   NOTARY_PROFILE  with SIGN_ID: a profile of `xcrun notarytool store-credentials`, to have Apple notarize the image
+#   NOTARY          with SIGN_ID, to have Apple notarize the image: the arguments of `xcrun notarytool` that name the
+#                   account, "--keychain-profile NAME" or "--key FILE --key-id ID --issuer ID"
 #   APP             signs and packs this finished app instead of building one
 # Usage: macos.sh FOLDER
 set -euo pipefail
@@ -52,8 +53,9 @@ for try in 1 2 3; do    # "Resource busy" now and then while the system still lo
 done
 if [ -n "${SIGN_ID:-}" ]; then
   codesign --sign "$SIGN_ID" --timestamp "$image"
-  if [ -n "${NOTARY_PROFILE:-}" ]; then
-    xcrun notarytool submit "$image" --keychain-profile "$NOTARY_PROFILE" --wait
+  if [ -n "${NOTARY:-}" ]; then
+    read -ra account <<< "$NOTARY"
+    xcrun notarytool submit "$image" "${account[@]}" --wait
     xcrun stapler staple "$image"
   fi
 fi

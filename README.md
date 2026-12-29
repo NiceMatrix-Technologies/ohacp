@@ -109,7 +109,7 @@ cmake -S . -B build -G Ninja && cmake --build build && ctest --test-dir build
 - [x] **P3** 固件核心：实时录音、RAM / Flash 补传、离线录音、自动通话录音、最低档（Nano）；电脑模拟耳机端到端跑通
 - **P4** App SDK：不开源，不在本仓库
 - [x] **P5** 集成选配：方案商按芯片资源选配功能（`tools/ohacp-configure`），资源多就多选高级功能；降噪、主动降噪随 P6 加入
-- [x] **P6** 降噪：降噪模块、协议（切换芯片的主动降噪 / 通透、通话上行降噪）、没有 ANC 硬件的芯片用的 OpenANC 引擎；声学实测待做；调试工具 [OpenANC Designer](tools/openanc-designer/README.md)（桌面 App、命令行、调试通道）已能走完测量、设计、验证和导出，只在模拟耳机上测过
+- [x] **P6** 降噪：降噪模块、协议（切换芯片的主动降噪 / 通透、通话上行降噪）、没有 ANC 硬件的芯片用的 OpenANC 引擎；声学实测待做；调试工具 [OpenANC Designer](tools/openanc-designer/README.md)（桌面 App、命令行、调试通道）已能走完测量、设计、验证和导出，只在模拟耳机上测过，macOS 和 Windows [安装包](https://github.com/NiceMatrix-Technologies/ohacp/releases/latest)
 - [x] **通话录音提示**（[ADR-0015](docs/adr/0015-call-recording-notice.md)）：开关和提示音频存在耳机上，录音优先、结果如实上报
 - [x] **左右耳切换**（[ADR-0017](docs/adr/0017-tws-role-switch.md)）：通话中换到另一只耳机时接着录同一条；绑定和设置两边一致；一对模拟耳机上验证，真耳机待测
 - [x] **对方号码**（[ADR-0018](docs/adr/0018-call-number.md)）：耳机能拿到通话对方的号码时，随录音加密交给 App；真耳机待测

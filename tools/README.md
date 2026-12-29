@@ -5,7 +5,7 @@
 | `version/` | 版本钩子与升版脚本 | 可用 |
 | `ohacp-periph/` | 耳机模拟器：在 Mac 上用 BLE 外设模式运行真实耳机核心，合成通话音频，控制台模拟通话与佩戴者按键；不需要开发板即可开发和测试 App SDK | 可用（macOS） |
 | `m0-probe/` | M0 芯片实测探针：固件探针模块（测试专用 GATT 服务，定速 / 尽力发送，Flash 写入测试）与 T1 统计脚本 | 固件模块与统计可用；手机端在 App SDK 的测试 App 里（不在本仓库） |
-| `openanc-designer/` | OpenANC Designer：测量声学通路、设计并量化主动降噪滤波器、导出引擎参数（ADR-0014） | 桌面 App、命令行和连接样机的测量工具可用，只在模拟的耳机上测过；还没有打包成安装程序 |
+| `openanc-designer/` | OpenANC Designer：测量声学通路、设计并量化主动降噪滤波器、导出引擎参数（ADR-0014） | 桌面 App、命令行和连接样机的测量工具可用，只在模拟的耳机上测过；macOS 和 Windows 有安装包 |
 | `ohacp-cli/` | 命令行连接与调试 | 计划 |
 | `conformance/` | 设备的协议一致性测试：测真耳机（蓝牙）或模拟的设备 | 可用；蓝牙部分还没有连过真耳机 |
 | `codegen/` | 从 `spec/registry/registry.json` 生成常量（目前为 C），并检查与规范第 7 章一致 | 可用 |

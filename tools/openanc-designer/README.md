@@ -11,7 +11,7 @@ New here? Read the [tuning guide](app/assets/guide/tuning-guide.en.md), and prac
 | `core/` | 计算核心（C99，双精度，接口全是定长结构，桌面 App 经 FFI 调用） | 可用 |
 | `cli/` | 命令行 `openanc-designer`：读工程文件夹、设计、导出参数头文件和报告 | 可用 |
 | `app/` | 桌面 App，Flutter（Windows、macOS），界面按样稿 | 四步都能走完：新建工程、连接样机、测量、设计、装到样机上实测、保护测试、导出；只在模拟的耳机上测过。人工耳声卡和导入文件还没做，所以通透只能用已有的测量文件 |
-| `package/` | 安装包：macOS 磁盘映像、Windows 安装程序，不用另装 Python | CI 每次改动都生成；没有发布者签名，系统会提醒 |
+| `package/` | 安装包：macOS 磁盘映像、Windows 安装程序，不用另装 Python | [发布页](https://github.com/NiceMatrix-Technologies/ohacp/releases/latest)可以下载；macOS 版已签名并经苹果公证，Windows 版没有签名，安装时系统会提醒 |
 | `device/` | 用蓝牙连接样机：测量通路、装入设计试听、比较降噪前后、录下保护测试（协议 3.13，需要调试固件） | 可用；只在模拟的耳机上测过，还没有连过真耳机 |
 
 ## 计算核心 / Core（`core/include/oad.h`）
@@ -140,7 +140,7 @@ package/windows.sh 输出文件夹      # OpenANC-Designer-<版本>-windows-x64.
 - 应用图标的原图是 `icon.svg`，改了以后运行 `icon.sh`。
 - 用 python.org 的 Python 才能得到同时支持 Intel 和 Apple 芯片的程序；CI 用的就是它。
 - 第三方许可证放在安装后的 `licenses/` 文件夹（macOS 在 App 的 `Contents/Resources/` 里）。
-- macOS 签名和公证：设置 `SIGN_ID` 和 `NOTARY_PROFILE`，见 `macos.sh` 开头。CI 打的包没有签名；发布时用 `APP` 给它签名。
+- macOS 签名和公证：设置 `SIGN_ID` 和 `NOTARY`，见 `macos.sh` 开头。CI 打的包没有签名；发布时用 `APP` 给它签名。
 - `check_windows.sh` 安装、启动、测量再卸载，CI 每次都跑。
 
 `package/` builds the installers for macOS and Windows; users need no Python. CI builds both on each change.
