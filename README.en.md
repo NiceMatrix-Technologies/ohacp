@@ -11,7 +11,7 @@ Record both sides of a call on the earphone and stream them to your phone as you
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 ![C99](https://img.shields.io/badge/C-C99-555)
 
-[中文](README.md) · [Quick start](#quick-start) · [Transcription and translation](#real-time-transcription-and-translation) · [Firmware](#add-it-to-your-firmware) · [Protocol](spec/README.md) · [FAQ](#faq)
+[中文](README.md) · [Quick start](#quick-start) · [Transcription and translation](#real-time-transcription-and-translation) · [Firmware](#add-it-to-your-firmware) · [Work with us](#companion-app-and-mass-production) · [Protocol](spec/README.md) · [FAQ](#faq)
 
 </div>
 
@@ -127,6 +127,12 @@ The SDK is standard C99 and isn't tied to one vendor. We designed it mainly for 
 
 There is no ready-made chip port in the repository yet. We have tested with simulated earphones and real phones, but **not on a real earphone chip**, so please run the [measurement steps](docs/m0/README.md) (in Chinese) on your own chip before mass production. If you are working on a port, [open an issue](https://github.com/NiceMatrix-Technologies/ohacp/issues/new/choose) and let us know.
 
+## Companion app and mass production
+
+Our companion phone app is already finished. If you make earphones or chip solutions and are interested, get in touch and we will work with you to test your hardware with the app. Once that is done, your earphones are ready to ship, and you don't need to develop an app of your own.
+
+Visit our website at [www.nicematrix.ca](https://www.nicematrix.ca), or send your proposal through the [contact form](https://www.nicematrix.ca/contact-us/).
+
 ## FAQ
 
 ### Will it work with the Bluetooth earphones I have?
@@ -168,4 +174,4 @@ Code, chip ports and measurements are all welcome. Please read the [contributing
 
 The code is licensed under [Apache License 2.0](LICENSE) and the protocol specification (`spec/`) under [CC BY 4.0](spec/LICENSE). Anyone may write their own implementation from the specification.
 
-NiceMatrix also has app SDKs for iOS, Android and Flutter. They are not open source and not part of this repository; contact [NiceMatrix Technologies](https://github.com/NiceMatrix-Technologies) if you need them.
+NiceMatrix also has app SDKs for iOS, Android and Flutter. They are not open source and not part of this repository; contact [NiceMatrix Technologies](https://www.nicematrix.ca) if you need them.

@@ -11,7 +11,7 @@ Open-source call recording for Bluetooth earphones, with live audio for real-tim
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 ![C99](https://img.shields.io/badge/C-C99-555)
 
-[English](README.en.md) · [快速开始](#快速开始) · [实时转写和翻译](#实时转写和实时翻译) · [接入固件](#接入耳机固件) · [协议规范](spec/README.md) · [常见问题](#常见问题)
+[English](README.en.md) · [快速开始](#快速开始) · [实时转写和翻译](#实时转写和实时翻译) · [接入固件](#接入耳机固件) · [量产合作](#配套-app-和量产合作) · [协议规范](spec/README.md) · [常见问题](#常见问题)
 
 </div>
 
@@ -129,6 +129,12 @@ SDK 用标准 C99 编写，不依赖某一家的芯片。设计时主要考虑�
 
 目前仓库里还没有现成的芯片适配。我们用模拟耳机和真实手机做过测试，**还没有在真实的耳机芯片上运行过**，量产前请先按[实测步骤](docs/m0/README.md)在自己的芯片上验证。如果你在做某款芯片的适配，欢迎[提 Issue](https://github.com/NiceMatrix-Technologies/ohacp/issues/new/choose) 告诉我们。
 
+## 配套 App 和量产合作
+
+配套的手机 App 我们已经开发完成。耳机厂家和方案商如果有兴趣，可以联系我们，我们会配合你完成联调。联调完成后，耳机可以直接出货，不用自己再开发 App。
+
+公司网站：[www.nicematrix.ca](https://www.nicematrix.ca)，合作意向可以直接填写[联系表单](https://www.nicematrix.ca/contact-us/)。
+
 ## 常见问题
 
 ### 我现在的蓝牙耳机能用吗？
@@ -170,4 +176,4 @@ SDK 只读取通话声音，不修改，也不会让通话等它。具体到某�
 
 代码采用 [Apache License 2.0](LICENSE)，协议规范（`spec/`）采用 [CC BY 4.0](spec/LICENSE)，任何人都可以按规范自己实现。
 
-NiceMatrix 另有 iOS、Android 和 Flutter 的 App SDK，不开源，也不在这个仓库里，需要时请联系 [NiceMatrix Technologies](https://github.com/NiceMatrix-Technologies)。
+NiceMatrix 另有 iOS、Android 和 Flutter 的 App SDK，不开源，也不在这个仓库里，需要时请联系 [NiceMatrix Technologies](https://www.nicematrix.ca)。
