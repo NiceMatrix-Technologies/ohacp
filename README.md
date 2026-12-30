@@ -1,145 +1,173 @@
 <div align="center">
 
-# Open Hearable Audio Capture Platform（OHACP）
+# OHACP：开源蓝牙耳机通话录音
 
-**开放耳机音频采集平台：让每一副蓝牙耳机，包括低成本 TWS，都能做通话录音、实时转写和翻译。**
+在耳机里录下通话双方的声音，边打边传到手机，可以在此基础上开发实时转写和实时翻译
 
-开放协议 · 可移植 C99 固件 SDK · 零 BOM 增量 · 协议与固件开源
+Open-source call recording for Bluetooth earphones, with live audio for real-time transcription and translation
 
-[English](README.en.md) · [架构](docs/architecture.md) · [调研](docs/research/2026-12-low-end-feasibility.md) · [参与贡献](CONTRIBUTING.md)
+[![CI](https://github.com/NiceMatrix-Technologies/ohacp/actions/workflows/ci.yml/badge.svg)](https://github.com/NiceMatrix-Technologies/ohacp/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/NiceMatrix-Technologies/ohacp)](https://github.com/NiceMatrix-Technologies/ohacp/releases/latest)
+[![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
+![C99](https://img.shields.io/badge/C-C99-555)
+
+[English](README.en.md) · [快速开始](#快速开始) · [实时转写和翻译](#实时转写和实时翻译) · [接入固件](#接入耳机固件) · [协议规范](spec/README.md) · [常见问题](#常见问题)
 
 </div>
 
-> **项目状态：已正式发布。** 协议 1.0 已定稿，以后只增不改；固件 SDK 和工具可以开始集成。目前只在模拟耳机和手机上验证过，**还没有在真实耳机芯片上运行**，量产前请先按 [`docs/m0/`](docs/m0/) 在目标芯片上实测。本页的资源数字是编译估算或计算值，不是芯片实测。
+手机上的 App 很难录到通话：iPhone 不向第三方 App 开放通话声音，安卓从 Android 10 起也限制得很严。不过用蓝牙耳机打电话时，双方说的话都要经过耳机。OHACP 就在耳机里录音，把你和对方的声音分开录下来，通话过程中就传给手机 App。
 
----
+App 拿到声音后可以直接存成录音，也可以接上语音识别做实时转写，再接上翻译做实时翻译。
 
-## 为什么需要 OHACP
+仓库里有协议规范、耳机固件 SDK（C99）和测试工具。做耳机的品牌和方案商可以用它给耳机加上通话录音，App 开发者可以按协议连接这些耳机。OHACP 是 Open Hearable Audio Capture Platform 的缩写。
 
-- **手机录不了通话。** iOS 不向第三方 App 开放通话音频，新版 Android 也基本封死。但耳机本来就在通话链路里，上行（你说的话）和下行（对方说的话）都会经过耳机。
-- **每家都是私有协议。** 杰理有 RCSP，中科蓝讯有 AB-Mate，高端品牌各有一套。App 只能逐家适配，方案商也要为每个 App 重复开发。
-- **低端耳机被排除在外。** 现有的"AI 耳机"方案大多依赖高端芯片的算力和存储，而出货量最大的是中低端耳机。
+> **English:** OHACP is an open protocol and firmware SDK for recording calls on Bluetooth earphones. Both sides of the call are streamed to an iPhone or Android app while you talk, so you can build real-time transcription and translation on top. [Read the English README](README.en.md).
 
-OHACP 用**一套开放协议 + 一份可移植 SDK** 解决这件事：耳机按 OHACP 实现一次，就能被所有支持 OHACP 的 App 使用。
+## 特点
 
-## 对方案商和品牌：你能得到什么
+- 录音在耳机里完成，不需要手机系统开放通话录音权限，iPhone 和安卓都适用。
+- 你和对方各录一条音轨，转写时不用再分辨是谁在说话。
+- 通话时就开始传声音，最多攒 100 毫秒发一次，能用来做实时转写和实时翻译。
+- 打电话优先。耳机忙不过来时只会少录一段，不会卡住通话，少了哪一段 App 也能知道。
+- 低成本耳机芯片也放得下，最小配置约需 18 KiB 代码空间和 4.5 KiB 内存（[编译估算](#资源占用)），不用加硬件。
+- 协议公开。耳机接入一次，所有支持 OHACP 的 App 都能用。
+- 固件代码采用 Apache-2.0 许可证，可以免费用在商业产品里，不用公开自己的固件源码。
 
-| | |
-|---|---|
-| **新卖点，零 BOM** | 纯固件升级，为现有方案增加通话录音、转写、AI 纪要、翻译能力 |
-| **低端也能用** | 优先复用芯片已有的 mSBC / CVSD 编码帧，或用极低算力的 ADPCM；只需几 KiB RAM 缓冲（设计目标） |
-| **不碰通话质量** | 只读旁路，缓冲满了只丢录音并如实报告，绝不阻塞通话；所有功能可编译期关闭 |
-| **接入现成 App** | 计划首批接入 NiceNote（乐趣记事本）与 NiceRecorder（易录音）：接入后，你的耳机可以直接用上它们的录音、转写和翻译 |
-| **一次适配，多处复用** | 协议开放，任何 App 都可以实现；不需要为每个 App 单独开发 |
-| **固件商用免费** | 耳机侧代码采用 Apache-2.0：可闭源集成进量产固件，不收授权费，不要求公开你的代码 |
-| **集成简单** | 拷贝源码目录 + 一个配置头文件 + 实现一组小的平台接口，不需要改蓝牙协议栈 |
+## 通话录音
 
-## 工作原理
+- 电话接通后自动开始录，挂断后自动停。
+- 可以录成两条音轨，也可以混成一条。
+- 通话中蓝牙断了，声音先存在耳机里，连上后再补传。耳机有足够的 Flash 时，App 没连接也能录。
+- 通话从一只耳机换到另一只，录音会接着录，还是同一条。
+- 开始录音时可以播放提示音，告诉对方正在录音。
+- 耳机能拿到对方号码时，会和录音一起交给 App。
+- 录音加密传输。新的 App 要连接耳机，需要在耳机上按键确认。
 
-```text
- 手机 ── HFP / LE Audio 通话（原样保留）──▶ 耳机
-                                              │ 只读旁路：上行 + 下行
-                                              ▼
-                                     OHACP 固件 SDK（C99）
-                                              │ BLE GATT（可选 L2CAP CoC）
-                                              ▼
- App ◀── 重组、缺口检测、持久化确认、解码（按规范实现，或使用 NiceMatrix 的 App SDK）
+SDK 里还有通话降噪、主动降噪（ANC），以及电量、均衡器、按键、查找耳机这些常用的耳机管理功能。主动降噪可以用桌面工具 [OpenANC Designer](tools/openanc-designer/README.md) 调试。
+
+## 实时转写和实时翻译
+
+```mermaid
+flowchart LR
+  A[通话] --> B[耳机<br/>OHACP 固件]
+  B -->|自己的声音| C[手机 App]
+  B -->|对方的声音| C
+  C --> D[保存录音]
+  C --> E[语音识别<br/>实时转写]
+  E --> F[翻译<br/>实时字幕]
 ```
 
-- 通话、音乐、TWS 和配对全部走系统标准链路，OHACP 不替换任何东西。
-- 音频和控制走一个自定义 BLE 服务（3 个特征），iOS 不需要 MFi。
-- 时间线区分"有音频 / 真实静音 / 缺失"，缺失一定会被报告，不会被伪装成静音。
+OHACP 负责把通话声音实时送到 App。语音识别和翻译在 App 里做，用哪家的服务、云端还是本地模型，都由你决定。
 
-## 能力分级（编译估算，待芯片实测）
+几点对开发有用的信息：
 
-| 档位 | 面向 | OHACP 代码 | OHACP RAM | 能力 |
-|---|---|---|---|---|
-| **Nano** | 低端 TWS | 约 17–18.5 KiB | 约 4.5 KiB（含音频队列） | 实时双轨或混音录音，复用原生帧或 ADPCM；绑定、加密、缺口如实报告 |
-| **Lite** | 中低端 | 约 30 KiB | 约 16 KiB | + RAM 保留缓冲（断线、停顿后补传）、录音中降档、时间锚点 |
-| **Standard** | 中端 | 约 42 KiB | 约 40 KiB | + 离线录音（存 Flash）、自动通话录音 |
-| **Pro** | 高端 | 按需 | 按需 | + 降噪、主动降噪、译音回放（规划中） |
+- 双方的声音是分开的，可以各设各的识别语言。比如你说中文、对方说英文，两路分别识别就行，不用先检测语种。
+- 音频通常是 8 kHz 或 16 kHz 单声道。每帧都有序号，丢了哪几帧一查就知道。
+- 能不能实时传两条音轨，要看通话时还剩多少蓝牙带宽。以 ADPCM 编码、8 kHz 采样为例，两条音轨约需 68 kbit/s，混成一条约需 34 kbit/s（计算值）。带宽不够时，耳机会按 App 给的顺序换成更省带宽的格式。
+- 耳机开了缓存时，通话中没来得及传的声音会在之后补上。可以先显示实时字幕，等录音补齐后再转写一遍，得到更准的文字稿。
 
-数字是 `tools/ohacp-configure/presets/` 里四组示例芯片资源在 Cortex-M0+ / Cortex-M4 / RV32IMC 上的编译链接估算（`-Os`），不是芯片实测。方案商不用按档位套：用 [`tools/ohacp-configure`](tools/ohacp-configure/README.md) 填入芯片还剩多少空间，工具选出放得下的功能，空间多就多选高级功能（[ADR-0012](docs/adr/0012-integration-options.md)）。
+协议 1.0 只传耳机到手机这个方向的声音，译文可以显示在手机上。要在耳机里播放译音，或者让对方听到译音，需要自己另外实现。
 
-协议按独立能力位协商，档位只是典型组合。设备按**实测**结果声明能力，通话中链路拥堵时自动降级，不会阻塞通话。
+## 快速开始
 
-## 芯片支持
-
-| 厂商 | 系列 | 状态 |
-|---|---|---|
-| 杰理 JieLi | AC69 / AC70 / JL70 等 | 🔍 调研中（M0） |
-| 中科蓝讯 Bluetrum | AB56 / AB57 / BT89 等 | 🔍 调研中（M0） |
-| 乐鑫 Espressif | ESP32（双模） | 📋 计划：开源参考硬件 |
-| 达发 Airoha · 恒玄 BES · 高通 Qualcomm | — | 📋 计划 |
-| 炬芯 · 物奇 · 博通集成 · 泰凌微 · 其他 | — | 🙋 欢迎认领 |
-
-想让你的芯片或方案进入这张表？请[提交芯片适配 Issue](https://github.com/NiceMatrix-Technologies/ohacp/issues/new/choose)。
-
-## 仓库结构
-
-```text
-spec/        协议规范、注册表、黄金测试向量
-proto/       C99 线格式库（耳机与手机共用）
-codec/       可移植编解码，如 IMA ADPCM（耳机编码、手机解码）
-firmware/    耳机固件 SDK：core / storage / security / platform/<厂商>
-dsp/         OpenANC 等音频算法（与录音协议解耦）
-tools/       模拟耳机、命令行、一致性测试、版本工具
-tests/       构建验证与测试工具
-docs/        架构、ADR、调研、设计
-```
-
-## 开发者快速开始
+没有耳机和开发板也能试。下面的命令会在电脑上运行一只模拟耳机，把绑定、通话、录音、断线和补传都走一遍：
 
 ```bash
 git clone https://github.com/NiceMatrix-Technologies/ohacp.git
 cd ohacp
-tools/version/install_hooks.sh          # 启用版本钩子（每个克隆一次）
-cmake -S . -B build -G Ninja && cmake --build build && ctest --test-dir build
+cmake -S . -B build && cmake --build build --target ohacp-periph-pipe
+python3 tools/conformance/ohacp_conformance.py --lang zh \
+  --pipe "build/tools/ohacp-periph/ohacp-periph-pipe --spool-bytes 65000 --flash-kib 1024 --tws"
 ```
 
-需要 CMake ≥ 3.20 和一个 C99 编译器（clang 或 gcc）。
+需要 CMake 3.20 以上、gcc 或 clang，以及 Python 3.10 以上。
 
-## 路线图
+开发 App 时，可以用 [`ohacp-periph`](tools/ohacp-periph/README.md) 让 Mac 充当一只蓝牙耳机，再用真手机去连。协议见 [`spec/`](spec/README.md)，解析数据包可以直接用 [`proto/`](proto/README.md) 里的 C 代码。
 
-已完成的部分都只在电脑模拟耳机和手机上验证过，还没有在真实耳机芯片上运行。
+## 接入耳机固件
 
-- [x] **P0** 仓库框架、版本流程、架构与 ADR
-- [x] **P1** 协议规范 1.0 正式版（承载、分帧、能力协商、会话、同步、鉴权、录音存储）+ 测试向量
-- [x] **P2** `proto/` 线格式库，含模糊测试
-- [x] **P3** 固件核心：实时录音、RAM / Flash 补传、离线录音、自动通话录音、最低档（Nano）；电脑模拟耳机端到端跑通
-- **P4** App SDK：不开源，不在本仓库
-- [x] **P5** 集成选配：方案商按芯片资源选配功能（`tools/ohacp-configure`），资源多就多选高级功能；降噪、主动降噪随 P6 加入
-- [x] **P6** 降噪：降噪模块、协议（切换芯片的主动降噪 / 通透、通话上行降噪）、没有 ANC 硬件的芯片用的 OpenANC 引擎；声学实测待做；调试工具 [OpenANC Designer](tools/openanc-designer/README.md)（桌面 App、命令行、调试通道）已能走完测量、设计、验证和导出，只在模拟耳机上测过，macOS 和 Windows [安装包](https://github.com/NiceMatrix-Technologies/ohacp/releases/latest)
-- [x] **通话录音提示**（[ADR-0015](docs/adr/0015-call-recording-notice.md)）：开关和提示音频存在耳机上，录音优先、结果如实上报
-- [x] **左右耳切换**（[ADR-0017](docs/adr/0017-tws-role-switch.md)）：通话中换到另一只耳机时接着录同一条；绑定和设置两边一致；一对模拟耳机上验证，真耳机待测
-- [x] **对方号码**（[ADR-0018](docs/adr/0018-call-number.md)）：耳机能拿到通话对方的号码时，随录音加密交给 App；真耳机待测
-- [x] **耳机设置、状态和动作**（[ADR-0019](docs/adr/0019-device-settings.md)）：均衡器、按键、佩戴检测等设置，两只耳机和充电盒的电量，查找耳机，恢复出厂；任何支持本协议的 App 都能管理耳机；真耳机待测
-- [x] **协议一致性测试**（[`tools/conformance`](tools/conformance/README.md)）：照规范单独实现的测试程序，检查任何一只耳机是否符合协议；模拟耳机的各种配置都通过，真耳机待测
-- [ ] **M0** 芯片实测：通话中 BLE 吞吐、可用资源、采集点、通话中写 Flash，见 [`docs/m0/`](docs/m0/)（等待开发板）
-- [ ] **固件升级**：先在一款开发板上做通，再写进规范（依赖 M0）
-- [ ] **P7** ESP32 参考硬件、杰理与中科蓝讯适配（依赖 M0）
-- [ ] **P8** 实时翻译：文本 → 译音回放 → 上行注入
+1. 把芯片还剩多少空间告诉 [`ohacp-configure`](tools/ohacp-configure/README.md)，它会选出放得下的功能，生成配置头文件。
+2. 把 `proto/`、`codec/`、`firmware/` 的源文件加进固件工程。
+3. 实现随机数、存储、按键确认等几个回调，再接上蓝牙和通话事件：
+
+```c
+#include "ohacp/ohacp_dev.h"
+#include "ohacp/ohacp_registry.h"
+
+static ohacp_dev_t dev;   /* 所有状态都在这里，不使用 malloc */
+
+/* 开机 */
+ohacp_dev_init(&dev, &cfg, &port);
+
+/* 蓝牙：收到数据、可以发送、定时 */
+ohacp_dev_on_rx(&dev, data, len);
+while ((n = ohacp_dev_tx_next(&dev, packet, sizeof packet)) > 0) ble_notify(packet, n);
+ohacp_dev_poll(&dev);
+
+/* 通话接通，之后送入双方的声音 */
+ohacp_dev_set_call_state(&dev, OHACP_CALL_ACTIVE, OHACP_ROUTE_DEVICE, OHACP_SCO_MSBC);
+ohacp_dev_capture_pcm(&dev, OHACP_SOURCE_UPLINK, mic_pcm, samples, time_us);
+ohacp_dev_capture_pcm(&dev, OHACP_SOURCE_DOWNLINK, speaker_pcm, samples, time_us);
+```
+
+原来的通话、音乐和配对都不用改，录音走单独的低功耗蓝牙（BLE）服务，iPhone 上也不需要 MFi 认证。详细步骤见[固件文档](firmware/README.md)，接好后用[一致性测试](tools/conformance/README.md)检查。
+
+### 资源占用
+
+| 配置 | 代码 | 内存 | 功能 |
+|---|---|---|---|
+| Nano | 约 18 KiB | 约 4.5 KiB | 实时通话录音、绑定、加密 |
+| Lite | 约 31 KiB | 约 16 KiB | 增加断线补传 |
+| Standard | 约 46 KiB | 约 40 KiB | 增加离线录音、自动录音、对方号码 |
+| Pro | 约 47 KiB | 约 82 KiB | 增加耳机管理、录音提示音、通话降噪 |
+
+这是 `ohacp-configure` 按四组示例配置算出的编译估算，不是芯片实测。Nano 按 Cortex-M0+ 计算，Lite 和 Standard 按 RISC-V，Pro 按 Cortex-M4。
+
+### 支持哪些芯片
+
+SDK 用标准 C99 编写，不依赖某一家的芯片。设计时主要考虑杰理（JieLi）、中科蓝讯（Bluetrum）这类中低成本的耳机芯片，恒玄（BES）、达发（Airoha）、高通（Qualcomm）、乐鑫 ESP32 等平台也可以移植。
+
+目前仓库里还没有现成的芯片适配。我们用模拟耳机和真实手机做过测试，**还没有在真实的耳机芯片上运行过**，量产前请先按[实测步骤](docs/m0/README.md)在自己的芯片上验证。如果你在做某款芯片的适配，欢迎[提 Issue](https://github.com/NiceMatrix-Technologies/ohacp/issues/new/choose) 告诉我们。
+
+## 常见问题
+
+### 我现在的蓝牙耳机能用吗？
+
+要看厂家有没有在固件里加入 OHACP。买来的耳机没法自己安装，如果希望它支持通话录音，可以把这个项目推荐给耳机厂家。
+
+### iPhone 不是已经能通话录音了吗？
+
+iOS 18.1 起，系统自带的电话 App 可以录音，但只在部分地区提供，第三方 App 仍然拿不到通话声音。用耳机录就没有这个限制，录下来的声音也能交给你自己的 App 做转写和翻译。
+
+### 微信电话、网络会议能录吗？
+
+只要声音走的是蓝牙通话链路就能录，耳机不区分是普通电话还是微信、QQ 语音。
+
+### 会影响通话质量吗？
+
+SDK 只读取通话声音，不修改，也不会让通话等它。具体到某一款芯片，还需要实际测试。
+
+### 通话录音合法吗？
+
+各地规定不一样，不少地方要求先征得对方同意。做产品时请让用户自己决定要不要录，录音时有明确的提示，并遵守当地法律。
+
+## 文档
+
+| 内容 | 位置 |
+|---|---|
+| 协议规范（中文、英文）和测试向量 | [`spec/`](spec/README.md) |
+| 固件 SDK 接入 | [`firmware/`](firmware/README.md) |
+| 音频编解码 | [`codec/`](codec/README.md) |
+| 通话降噪和主动降噪 | [`dsp/`](dsp/README.md) |
+| 模拟耳机、一致性测试、配置工具 | [`tools/`](tools/README.md) |
+| 架构和设计决策 | [`docs/architecture.md`](docs/architecture.md)、[`docs/adr/`](docs/adr/README.md) |
 
 ## 参与贡献
 
-我们特别需要：
-
-- **方案商 / 固件工程师**：提供芯片在通话中的 BLE 吞吐、空闲 RAM 等实测数据，认领芯片适配。
-- **音频 / 算法工程师**：低算力编码、ANC。
-- **所有人**：试用，报告问题，对协议 1.x 的扩展提建议。
-
-请先阅读 [CONTRIBUTING.md](CONTRIBUTING.md)。安全问题请按 [SECURITY.md](SECURITY.md) 私下报告。
-
-## 隐私与合规
-
-录音必须由用户明确授权，并有清晰的状态提示；默认不上传云端；通话录音须遵守当地法律及通话参与者同意要求。本项目的兼容性测试不能替代 Bluetooth SIG 资格认证。
+欢迎提交代码、芯片适配和实测数据，动手前请先看[贡献指南](CONTRIBUTING.md)。使用中有问题可以到[讨论区](https://github.com/NiceMatrix-Technologies/ohacp/discussions)提问，安全问题请按 [SECURITY.md](SECURITY.md) 私下告诉我们。
 
 ## 许可证
 
-- **耳机侧代码**（`proto/`、`codec/`、`firmware/`、`dsp/` 和方案商工具）：[Apache License 2.0](LICENSE)。可免费用于商业产品，可闭源静态链接进量产固件，无需付费或公开你的固件源码。
-- **协议规范**（`spec/`）：[CC BY 4.0](spec/LICENSE)。任何人都可以按规范独立实现。
-- **App SDK**（iOS / Android / Flutter）：不开源，不在本仓库，使用需与 NiceMatrix 另行约定（[ADR-0016](docs/adr/0016-app-sdk-closed-source.md)）。第三方 App 可以按公开规范自行实现协议。
+代码采用 [Apache License 2.0](LICENSE)，协议规范（`spec/`）采用 [CC BY 4.0](spec/LICENSE)，任何人都可以按规范自己实现。
 
----
-
-由 [NiceMatrix Technologies](https://github.com/NiceMatrix-Technologies) 发起并维护。
+NiceMatrix 另有 iOS、Android 和 Flutter 的 App SDK，不开源，也不在这个仓库里，需要时请联系 [NiceMatrix Technologies](https://github.com/NiceMatrix-Technologies)。
