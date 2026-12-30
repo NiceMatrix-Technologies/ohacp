@@ -87,12 +87,12 @@ flowchart LR
 
 | 档位 | OHACP 代码 | OHACP RAM（含音频缓冲） | 存储 | 典型能力 |
 |---|---|---|---|---|
-| Nano | 约 17–18.5 KiB（[ADR-0011](adr/0011-nano-profile.md)；原目标 6 KiB 对规范 1.0 不可达） | 约 4.1–4.6 KiB | 仅 RAM 环形缓冲 | 实时录音，单一配置 |
-| Lite | 约 30 KiB | 约 16 KiB | RAM 保留缓冲 | + 断线补传、降档、时间锚点 |
-| Standard | 约 42 KiB | 约 40 KiB | RAM 保留缓冲 + Flash 离线录音 | + 离线录音、自动通话录音 |
-| Pro | 按需 | 按需 | 大容量 | + 降噪、主动降噪、译音（规划中） |
+| Nano | 约 18 KiB（[ADR-0011](adr/0011-nano-profile.md)） | 约 4.5 KiB | 仅 RAM 环形缓冲 | 实时录音，单一配置 |
+| Lite | 约 31 KiB | 约 16 KiB | RAM 保留缓冲 | + 断线补传、降档、时间锚点 |
+| Standard | 约 46 KiB | 约 40 KiB | RAM 保留缓冲 + Flash 离线录音 | + 离线录音、自动通话录音、对方号码、降噪控制 |
+| Pro | 约 47 KiB | 约 82 KiB | 更大的 RAM 保留缓冲 + Flash 离线录音 | + 耳机设置、通话录音提示、通话上行降噪 |
 
-Lite 到 Pro 是 `tools/ohacp-configure/presets/` 的示例芯片资源（`-Os` 编译链接估算）。档位只用于产品包装；集成时按芯片剩余资源用 `tools/ohacp-configure` 选配（[ADR-0012](adr/0012-integration-options.md)），协议按独立能力位协商，任意可行组合都可以实现。
+数字由 `tools/ohacp-configure` 按 `presets/` 里的四组示例芯片资源算出（`-Os` 编译链接估算）：Nano 按 Cortex-M0+，Lite 和 Standard 按 RV32IMC，Pro 按 Cortex-M4，指令集不同，代码大小不能直接相比。档位只用于产品包装；集成时按芯片剩余资源用 `tools/ohacp-configure` 选配（[ADR-0012](adr/0012-integration-options.md)），协议按独立能力位协商，任意可行组合都可以实现。
 
 ### 4.3 链路预算（计算值）
 
