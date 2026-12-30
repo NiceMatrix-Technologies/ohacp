@@ -2,14 +2,24 @@
 // SPDX-License-Identifier: Apache-2.0
 import 'dart:math' as math;
 
+/// What the levels at the ear simulator are relative to: sound pressure, full scale of the sound card, or not
+/// known (files of other software).
+enum LevelUnit { pascal, fullScale, unknown }
+
 /// A measured path: one file of measurements/ (freq_hz, re, im[, coherence]).
 class Response {
-  Response(this.frequencies, this.magnitude, this.phase, this.coherence);
+  Response(this.frequencies, this.magnitude, this.phase, this.coherence, [this.unit = LevelUnit.unknown]);
 
   /// Null when a line cannot be read; the core refuses such a file as well.
   static Response? parse(String csv) {
     final f = <double>[], db = <double>[], phase = <double>[], coherence = <double>[];
     final lines = csv.split('\n');
+    final unit = switch (lines.first.trim()) {
+      '# unit Pa' => LevelUnit.pascal,
+      '# unit FS' => LevelUnit.fullScale,
+      _ => LevelUnit.unknown,
+    };
+    final offset = unit == LevelUnit.pascal ? -20 * math.log(20e-6) / math.ln10 : 0.0; // dB SPL
     for (var i = 0; i < lines.length; i++) {
       final line = lines[i].trim();
       if (line.isEmpty || line.startsWith('#')) continue;
@@ -20,15 +30,16 @@ class Response {
       }
       if (f.isNotEmpty && v[0]! <= f.last) return null;
       f.add(v[0]!);
-      db.add(10 * math.log(math.max(v[1]! * v[1]! + v[2]! * v[2]!, 1e-30)) / math.ln10);
+      db.add(offset + 10 * math.log(math.max(v[1]! * v[1]! + v[2]! * v[2]!, 1e-30)) / math.ln10);
       phase.add(math.atan2(v[2]!, v[1]!) * 180 / math.pi);
       coherence.add(v.length > 3 ? v[3]! : 1);
     }
-    return f.isEmpty ? null : Response(f, db, phase, coherence);
+    return f.isEmpty ? null : Response(f, db, phase, coherence, unit);
   }
 
   /// Level in dB, phase in degrees from -180 to 180, coherence from 0 to 1.
   final List<double> frequencies, magnitude, phase, coherence;
+  final LevelUnit unit;
 
   /// Mean level and lowest coherence from [lo] to [hi] Hz.
   ({double level, double coherence}) band(double lo, double hi) {

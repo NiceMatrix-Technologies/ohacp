@@ -20,6 +20,8 @@ All three have to be true:
 |---|---|---|
 | Ear simulator, or a head with artificial ears | The same conditions for every fitting, close to a real ear canal | In the hand or on a table all the bass leaks out; a design from that is useless |
 | Loudspeaker connected to the computer | Plays the noise | The path of outside noise cannot be measured |
+| Sound card for the microphone in the ear simulator | Measures the level at the eardrum | No transparency; noise cancellation is not affected |
+| Sound calibrator (94 or 114 dB, 1 kHz) | Lets the plots show sound pressure levels | The design is the same without it |
 | Quiet room | Added noise, quiet sweeps | Added noise is wrong, and sweeps have to be louder |
 | Sample with debug firmware | Gives microphone data, takes parameters | No connection |
 | Source of an impact sound, sound level meter | The 110 dB protection test in step 4 | That test stays open, so there is no production export |
@@ -50,6 +52,16 @@ Enter the model, the side and the sample rate. Start with the default criteria: 
 3. Take it off, put it on again, and measure the next one. Five in all, and **really put it on again** each time: people do not wear it the same way twice either.
 4. Look at the curves. They should nearly cover each other. One that is clearly lower in the bass leaks.
 
+**For transparency** the level at the eardrum is needed too:
+
+1. Press "Sound card", choose the input of the ear simulator microphone, then press "Play noise": the loudspeaker should be heard and the level should move.
+2. Take the earphone off, select "Open ear" and press "Measure the open ear". Once is enough.
+3. From then on every fitting also records the ear simulator, which gives "Passive isolation".
+
+After that **leave the gain of the sound card, the volume and the place of the loudspeaker as they are**. Transparency compares two recordings; after a change, repeat both.
+
+**Measured with other software already?** Press "Import files"; no sample is needed. The secondary and the primary path need phase, and have to be measured in the noise cancellation path of the chip, with its processing delay.
+
 You can keep one leaking fitting as the worst case: the ANC must not howl on somebody who wears the earphone loosely. If every fitting leaks, solve the tips and the housing first.
 
 ### Step 3: design
@@ -79,6 +91,8 @@ The app calculates a first version by itself. A good order from there:
 | A microphone is overloaded | Loudspeaker or sweep too loud | Turn it down; if the analog gain is too high, change the firmware |
 | Data is missing | Flash too slow, or the main loop polls too rarely | See "ANC debugging" in `firmware/README.md` |
 | Bass differs a lot between fittings | Leaks | Other tip sizes; check the nozzle and the vents |
+| The outside noise is not loud enough | Loudspeaker too quiet, or a low hum in the room | Turn it up, switch the air conditioning off; then repeat the open ear and passive isolation |
+| An imported file: the phase runs backwards | That software uses the opposite sign of the phase | Invert the phase there and export again |
 | A deep notch at the same frequency in every fitting | Acoustic resonance, or a blocked microphone port | Look at the housing. A filter cannot fill a deep notch |
 
 ### Designing

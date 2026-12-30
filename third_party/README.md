@@ -2,7 +2,11 @@
 
 每个第三方组件一个子目录，保留原始许可证与版权声明，并在本文件登记名称、版本、来源和许可证。引入前需评审许可证：只接受与 Apache-2.0 兼容的许可证（如 Apache-2.0、BSD、MIT、Zlib），不接受 GPL / LGPL 等会约束量产固件的许可证。
 
-固件和协议代码里没有第三方源码。唯一的例外是桌面工具的工程模板，见下。
+固件和协议代码里没有第三方源码。例外都只用于桌面工具：下面的声卡库和 Flutter 的工程模板。
+
+| 组件 | 版本和来源 | 用途 | 许可证 |
+|---|---|---|---|
+| [`miniaudio/`](miniaudio/) | 0.11.26，<https://github.com/mackron/miniaudio>，`miniaudio.h` 原样，SHA-256 `6b376c7fbb1352ba1e0e432ab66069b335ea9405e45cb6c30b97ef0f3c9c3e0e` | OpenANC Designer 的声卡录放（`tools/openanc-designer/sound/`） | 公共领域或 MIT-0，任选 |
 
 ## 桌面工具用到的软件包
 

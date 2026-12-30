@@ -61,6 +61,9 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	late final Translations$deviceError$en deviceError = Translations$deviceError$en._(_root);
 	late final Translations$advice$en advice = Translations$advice$en._(_root);
 	late final Translations$learn$en learn = Translations$learn$en._(_root);
+	late final Translations$openEar$en openEar = Translations$openEar$en._(_root);
+	late final Translations$sound$en sound = Translations$sound$en._(_root);
+	late final Translations$importDialog$en importDialog = Translations$importDialog$en._(_root);
 }
 
 // Path: app
@@ -170,29 +173,14 @@ class Translations$measure$en {
 	/// en: 'Setup'
 	String get settings => 'Setup';
 
-	/// en: 'Ear simulator'
-	String get ear => 'Ear simulator';
-
-	/// en: 'Sound card'
-	String get soundCard => 'Sound card';
-
-	/// en: 'Ear simulator calibration'
-	String get calibration => 'Ear simulator calibration';
+	/// en: 'Calibration'
+	String get calibration => 'Calibration';
 
 	/// en: 'not connected'
 	String get none => 'not connected';
 
-	/// en: 'Earphone microphones'
-	String get source => 'Earphone microphones';
-
-	/// en: 'OHACP channel'
-	String get sourceChannel => 'OHACP channel';
-
-	/// en: 'Chip USB'
-	String get sourceVendor => 'Chip USB';
-
-	/// en: 'Import'
-	String get sourceFile => 'Import';
+	/// en: 'OHACP debug channel'
+	String get sourceChannel => 'OHACP debug channel';
 
 	/// en: 'Stimulus'
 	String get stimulus => 'Stimulus';
@@ -289,6 +277,42 @@ class Translations$measure$en {
 
 	/// en: 'Cannot read {file}'
 	String damaged({required Object file}) => 'Cannot read ${file}';
+
+	/// en: 'Earphone microphones'
+	String get earphoneMics => 'Earphone microphones';
+
+	/// en: 'Ear simulator microphone'
+	String get earMic => 'Ear simulator microphone';
+
+	/// en: '{name} · input {number}'
+	String input({required Object name, required Object number}) => '${name} · input ${number}';
+
+	/// en: 'Loudspeaker'
+	String get speaker => 'Loudspeaker';
+
+	/// en: 'System default output'
+	String get standardOutput => 'System default output';
+
+	/// en: '{db} dB · {day} ✓'
+	String calibrated({required Object db, required Object day}) => '${db} dB · ${day} ✓';
+
+	/// en: 'Sound card'
+	String get setUp => 'Sound card';
+
+	/// en: 'Import files'
+	String get importFiles => 'Import files';
+
+	/// en: 'Measure the open ear'
+	String get openStart => 'Measure the open ear';
+
+	/// en: 'level at the eardrum ({unit})'
+	String earLevel({required Object unit}) => 'level at the eardrum (${unit})';
+
+	/// en: 'Open ear (no earphone)'
+	String get openCurve => 'Open ear (no earphone)';
+
+	/// en: 'The difference between the lines is what the earphone keeps out without noise cancellation, and what transparency has to give back.'
+	String get isolation => 'The difference between the lines is what the earphone keeps out without noise cancellation, and what transparency has to give back.';
 }
 
 // Path: design
@@ -655,6 +679,21 @@ class Translations$verify$en {
 
 	/// en: ': '
 	String get colon => ': ';
+
+	/// en: 'Inner mic'
+	String get atInner => 'Inner mic';
+
+	/// en: 'Eardrum'
+	String get atEar => 'Eardrum';
+
+	/// en: 'At the eardrum of the ear simulator, relative to ANC off'
+	String get atEarHint => 'At the eardrum of the ear simulator, relative to ANC off';
+
+	/// en: 'Mean at the eardrum'
+	String get earMean => 'Mean at the eardrum';
+
+	/// en: ' All at the inner microphone; the values at the eardrum are for information.'
+	String get criteriaEar => ' All at the inner microphone; the values at the eardrum are for information.';
 }
 
 // Path: check
@@ -995,8 +1034,8 @@ class Translations$run$en {
 	/// en: 'copying to the computer'
 	String get copying => 'copying to the computer';
 
-	/// en: 'Recorded by the ear simulator · skipped without a sound card'
-	String get passiveHint => 'Recorded by the ear simulator · skipped without a sound card';
+	/// en: 'recorded by the ear simulator · skipped without a sound card'
+	String get passiveHint => 'recorded by the ear simulator · skipped without a sound card';
 
 	/// en: 'Start'
 	String get begin => 'Start';
@@ -1006,6 +1045,9 @@ class Translations$run$en {
 
 	/// en: 'Done'
 	String get close => 'Done';
+
+	/// en: 'recorded by the ear simulator at the same time'
+	String get passiveBeside => 'recorded by the ear simulator at the same time';
 }
 
 // Path: bandDialog
@@ -1141,6 +1183,21 @@ class Translations$deviceError$en {
 
 	/// en: 'The earphone’s protection stopped the ANC: this design is not stable here. Lower the feedback gain, or make the feedback band narrower.'
 	String get unstable => 'The earphone’s protection stopped the ANC: this design is not stable here. Lower the feedback gain, or make the feedback band narrower.';
+
+	/// en: 'The sound card is gone. Connect it and measure again.'
+	String get soundLost => 'The sound card is gone. Connect it and measure again.';
+
+	/// en: 'The ear simulator cannot be recorded: the system does not allow it. Let OpenANC Designer use the microphone in the system settings.'
+	String get earDenied => 'The ear simulator cannot be recorded: the system does not allow it. Let OpenANC Designer use the microphone in the system settings.';
+
+	/// en: 'The ear simulator microphone gives no signal. Check its cable, its power and the input of the sound card.'
+	String get earSilent => 'The ear simulator microphone gives no signal. Check its cable, its power and the input of the sound card.';
+
+	/// en: 'The ear simulator microphone is overloaded. Lower the input gain of the sound card and repeat. The open ear and passive isolation measured before have to be repeated too.'
+	String get earOverload => 'The ear simulator microphone is overloaded. Lower the input gain of the sound card and repeat. The open ear and passive isolation measured before have to be repeated too.';
+
+	/// en: 'The loudspeaker noise is not loud enough above the background. Turn it up and repeat. The open ear and passive isolation measured before have to be repeated too.'
+	String get earWeak => 'The loudspeaker noise is not loud enough above the background. Turn it up and repeat. The open ear and passive isolation measured before have to be repeated too.';
 }
 
 // Path: advice
@@ -1314,6 +1371,153 @@ class Translations$learn$en {
 	String failed({required Object path}) => 'Cannot open ${path}';
 }
 
+// Path: openEar
+class Translations$openEar$en {
+	Translations$openEar$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Measure the open ear'
+	String get title => 'Measure the open ear';
+
+	/// en: 'Take the earphone off the ear simulator. Do not move the ear simulator or the loudspeaker, and do not change the volume.'
+	String get hint => 'Take the earphone off the ear simulator. Do not move the ear simulator or the loudspeaker, and do not change the volume.';
+
+	/// en: 'Background'
+	String get quiet => 'Background';
+
+	/// en: 'no sound, {seconds} s · keep quiet'
+	String quietHint({required Object seconds}) => 'no sound, ${seconds} s · keep quiet';
+
+	/// en: 'Open ear'
+	String get noise => 'Open ear';
+
+	/// en: 'the loudspeaker plays noise, {seconds} s'
+	String noiseHint({required Object seconds}) => 'the loudspeaker plays noise, ${seconds} s';
+}
+
+// Path: sound
+class Translations$sound$en {
+	Translations$sound$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Sound card'
+	String get title => 'Sound card';
+
+	/// en: 'Speak into the ear simulator: this moves'
+	String get meter => 'Speak into the ear simulator: this moves';
+
+	/// en: '{db} dBFS'
+	String level({required Object db}) => '${db} dBFS';
+
+	/// en: 'Play noise'
+	String get tryOut => 'Play noise';
+
+	/// en: 'Calibrate'
+	String get calibrate => 'Calibrate';
+
+	/// en: 'Calibration (optional)'
+	String get calibrateTitle => 'Calibration (optional)';
+
+	/// en: 'Put a sound calibrator (1 kHz) on the ear simulator microphone, then press Calibrate. Transparency can be designed without it; the plots then show no sound pressure level.'
+	String get calibrateHint => 'Put a sound calibrator (1 kHz) on the ear simulator microphone, then press Calibrate. Transparency can be designed without it; the plots then show no sound pressure level.';
+
+	/// en: 'Calibrated · {day}'
+	String calibrated({required Object day}) => 'Calibrated · ${day}';
+
+	/// en: 'No 1 kHz tone heard. Is the calibrator on, and does it sit tightly?'
+	String get noTone => 'No 1 kHz tone heard. Is the calibrator on, and does it sit tightly?';
+
+	/// en: 'From now on leave the gain of the sound card, the volume and the place of the loudspeaker as they are. After a change, measure the open ear and passive isolation again.'
+	String get keep => 'From now on leave the gain of the sound card, the volume and the place of the loudspeaker as they are. After a change, measure the open ear and passive isolation again.';
+
+	/// en: 'Input {number}'
+	String input({required Object number}) => 'Input ${number}';
+}
+
+// Path: importDialog
+class Translations$importDialog$en {
+	Translations$importDialog$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Import measurement files'
+	String get title => 'Import measurement files';
+
+	/// en: 'Frequency responses (CSV, TXT, FRD) and two-channel recordings (WAV). The originals stay as they are; the project keeps a copy.'
+	String get hint => 'Frequency responses (CSV, TXT, FRD) and two-channel recordings (WAV). The originals stay as they are; the project keeps a copy.';
+
+	/// en: 'File'
+	String get file => 'File';
+
+	/// en: 'Content'
+	String get content => 'Content';
+
+	/// en: 'Use as'
+	String get use => 'Use as';
+
+	/// en: 'Check'
+	String get check => 'Check';
+
+	/// en: 'Real, imaginary'
+	String get complex => 'Real, imaginary';
+
+	/// en: 'Level (dB), phase'
+	String get polar => 'Level (dB), phase';
+
+	/// en: 'Level (dB)'
+	String get level => 'Level (dB)';
+
+	/// en: 'Recording · {rate} kHz · {seconds} s'
+	String recording({required Object rate, required Object seconds}) => 'Recording · ${rate} kHz · ${seconds} s';
+
+	/// en: 'Coherence {value}'
+	String coherence({required Object value}) => 'Coherence ${value}';
+
+	/// en: 'Replaces a measurement'
+	String get replaces => 'Replaces a measurement';
+
+	/// en: 'No phase, cannot be used'
+	String get noPhase => 'No phase, cannot be used';
+
+	/// en: 'Needs {from} to {to}, this file has only {covers}'
+	String range({required Object from, required Object to, required Object covers}) => 'Needs ${from} to ${to}, this file has only ${covers}';
+
+	/// en: 'No frequencies and values found'
+	String get unreadable => 'No frequencies and values found';
+
+	/// en: 'The phase runs backwards, cannot be used'
+	String get backwards => 'The phase runs backwards, cannot be used';
+
+	/// en: 'Same use as another file'
+	String get twice => 'Same use as another file';
+
+	/// en: 'The secondary and the primary path need phase and have to come from the same fitting. Channels of a recording: for the primary path, left is the outer and right the inner microphone; for the secondary path, left is the speaker signal and right the inner microphone.'
+	String get pairs => 'The secondary and the primary path need phase and have to come from the same fitting. Channels of a recording: for the primary path, left is the outer and right the inner microphone; for the secondary path, left is the speaker signal and right the inner microphone.';
+
+	/// en: 'Measure the secondary path from the point where the chip plays the anti-noise, with its processing delay. Data of the speaker alone gives a wrong design that may howl.'
+	String get delay => 'Measure the secondary path from the point where the chip plays the anti-noise, with its processing delay. Data of the speaker alone gives a wrong design that may howl.';
+
+	/// en: 'Add files'
+	String get add => 'Add files';
+
+	/// en: 'Import {count} files'
+	String start({required Object count}) => 'Import ${count} files';
+
+	/// en: 'Not imported: {file}'
+	String failed({required Object file}) => 'Not imported: ${file}';
+
+	/// en: 'Measurement files'
+	String get types => 'Measurement files';
+}
+
 /// The flat map containing all translations for locale <en>.
 /// Only for edge cases! For simple maps, use the map function of this library.
 ///
@@ -1343,14 +1547,9 @@ extension on Translations {
 			'device.notLoaded' => 'Not loaded',
 			'device.loadedDetail' => ({required Object design, required Object level}) => 'Version ${design} · signed: development key · ${level}',
 			'measure.settings' => 'Setup',
-			'measure.ear' => 'Ear simulator',
-			'measure.soundCard' => 'Sound card',
-			'measure.calibration' => 'Ear simulator calibration',
+			'measure.calibration' => 'Calibration',
 			'measure.none' => 'not connected',
-			'measure.source' => 'Earphone microphones',
-			'measure.sourceChannel' => 'OHACP channel',
-			'measure.sourceVendor' => 'Chip USB',
-			'measure.sourceFile' => 'Import',
+			'measure.sourceChannel' => 'OHACP debug channel',
 			'measure.stimulus' => 'Stimulus',
 			'measure.sweep' => ({required Object repeats}) => 'Log sweep 20 Hz–20 kHz · ${repeats} averages',
 			'measure.items' => 'Measurements',
@@ -1383,6 +1582,18 @@ extension on Translations {
 			'measure.start' => ({required Object number}) => 'Measure fitting ${number}',
 			'measure.empty' => 'Nothing measured yet',
 			'measure.damaged' => ({required Object file}) => 'Cannot read ${file}',
+			'measure.earphoneMics' => 'Earphone microphones',
+			'measure.earMic' => 'Ear simulator microphone',
+			'measure.input' => ({required Object name, required Object number}) => '${name} · input ${number}',
+			'measure.speaker' => 'Loudspeaker',
+			'measure.standardOutput' => 'System default output',
+			'measure.calibrated' => ({required Object db, required Object day}) => '${db} dB · ${day} ✓',
+			'measure.setUp' => 'Sound card',
+			'measure.importFiles' => 'Import files',
+			'measure.openStart' => 'Measure the open ear',
+			'measure.earLevel' => ({required Object unit}) => 'level at the eardrum (${unit})',
+			'measure.openCurve' => 'Open ear (no earphone)',
+			'measure.isolation' => 'The difference between the lines is what the earphone keeps out without noise cancellation, and what transparency has to give back.',
 			'design.feedforward' => 'Feedforward',
 			'design.feedback' => 'Feedback',
 			'design.music' => 'Music',
@@ -1496,6 +1707,11 @@ extension on Translations {
 			'verify.quiet' => 'no howling',
 			'verify.howled' => 'howling: failed',
 			'verify.colon' => ': ',
+			'verify.atInner' => 'Inner mic',
+			'verify.atEar' => 'Eardrum',
+			'verify.atEarHint' => 'At the eardrum of the ear simulator, relative to ANC off',
+			'verify.earMean' => 'Mean at the eardrum',
+			'verify.criteriaEar' => ' All at the inner microphone; the values at the eardrum are for information.',
 			'check.title' => ({required Object number}) => 'Measure the design, fitting ${number}',
 			'check.load' => 'Load the parameters',
 			'check.loadHint' => ({required Object design, required Object level}) => 'Version ${design} · ${level}',
@@ -1588,10 +1804,11 @@ extension on Translations {
 			'run.noiseHint' => 'The loudspeaker plays noise',
 			'run.left' => ({required Object seconds}) => '${seconds} s left',
 			'run.copying' => 'copying to the computer',
-			'run.passiveHint' => 'Recorded by the ear simulator · skipped without a sound card',
+			'run.passiveHint' => 'recorded by the ear simulator · skipped without a sound card',
 			'run.begin' => 'Start',
 			'run.stop' => 'Stop',
 			'run.close' => 'Done',
+			'run.passiveBeside' => 'recorded by the ear simulator at the same time',
 			'bandDialog.feedforward' => 'Feedforward band',
 			'bandDialog.feedback' => 'Feedback band',
 			'bandDialog.transparency' => 'Transparency band',
@@ -1628,6 +1845,11 @@ extension on Translations {
 			'deviceError.other' => 'Something failed. Try again.',
 			'deviceError.noBlock' => 'This design version has no signed parameters; it may have been saved before the key was made. Save a new version in “Design”.',
 			'deviceError.unstable' => 'The earphone’s protection stopped the ANC: this design is not stable here. Lower the feedback gain, or make the feedback band narrower.',
+			'deviceError.soundLost' => 'The sound card is gone. Connect it and measure again.',
+			'deviceError.earDenied' => 'The ear simulator cannot be recorded: the system does not allow it. Let OpenANC Designer use the microphone in the system settings.',
+			'deviceError.earSilent' => 'The ear simulator microphone gives no signal. Check its cable, its power and the input of the sound card.',
+			'deviceError.earOverload' => 'The ear simulator microphone is overloaded. Lower the input gain of the sound card and repeat. The open ear and passive isolation measured before have to be repeated too.',
+			'deviceError.earWeak' => 'The loudspeaker noise is not loud enough above the background. Turn it up and repeat. The open ear and passive isolation measured before have to be repeated too.',
 			'advice.badge' => 'Suggestion',
 			'advice.all' => ({required Object count}) => 'All ${count}',
 			'advice.title' => 'Suggestions',
@@ -1679,6 +1901,46 @@ extension on Translations {
 			'learn.example' => 'Example project',
 			'learn.exampleHint' => 'A synthetic earphone with calculated data. Practise all four steps without a real one.',
 			'learn.failed' => ({required Object path}) => 'Cannot open ${path}',
+			'openEar.title' => 'Measure the open ear',
+			'openEar.hint' => 'Take the earphone off the ear simulator. Do not move the ear simulator or the loudspeaker, and do not change the volume.',
+			'openEar.quiet' => 'Background',
+			'openEar.quietHint' => ({required Object seconds}) => 'no sound, ${seconds} s · keep quiet',
+			'openEar.noise' => 'Open ear',
+			'openEar.noiseHint' => ({required Object seconds}) => 'the loudspeaker plays noise, ${seconds} s',
+			'sound.title' => 'Sound card',
+			'sound.meter' => 'Speak into the ear simulator: this moves',
+			'sound.level' => ({required Object db}) => '${db} dBFS',
+			'sound.tryOut' => 'Play noise',
+			'sound.calibrate' => 'Calibrate',
+			'sound.calibrateTitle' => 'Calibration (optional)',
+			'sound.calibrateHint' => 'Put a sound calibrator (1 kHz) on the ear simulator microphone, then press Calibrate. Transparency can be designed without it; the plots then show no sound pressure level.',
+			'sound.calibrated' => ({required Object day}) => 'Calibrated · ${day}',
+			'sound.noTone' => 'No 1 kHz tone heard. Is the calibrator on, and does it sit tightly?',
+			'sound.keep' => 'From now on leave the gain of the sound card, the volume and the place of the loudspeaker as they are. After a change, measure the open ear and passive isolation again.',
+			'sound.input' => ({required Object number}) => 'Input ${number}',
+			'importDialog.title' => 'Import measurement files',
+			'importDialog.hint' => 'Frequency responses (CSV, TXT, FRD) and two-channel recordings (WAV). The originals stay as they are; the project keeps a copy.',
+			'importDialog.file' => 'File',
+			'importDialog.content' => 'Content',
+			'importDialog.use' => 'Use as',
+			'importDialog.check' => 'Check',
+			'importDialog.complex' => 'Real, imaginary',
+			'importDialog.polar' => 'Level (dB), phase',
+			'importDialog.level' => 'Level (dB)',
+			'importDialog.recording' => ({required Object rate, required Object seconds}) => 'Recording · ${rate} kHz · ${seconds} s',
+			'importDialog.coherence' => ({required Object value}) => 'Coherence ${value}',
+			'importDialog.replaces' => 'Replaces a measurement',
+			'importDialog.noPhase' => 'No phase, cannot be used',
+			'importDialog.range' => ({required Object from, required Object to, required Object covers}) => 'Needs ${from} to ${to}, this file has only ${covers}',
+			'importDialog.unreadable' => 'No frequencies and values found',
+			'importDialog.backwards' => 'The phase runs backwards, cannot be used',
+			'importDialog.twice' => 'Same use as another file',
+			'importDialog.pairs' => 'The secondary and the primary path need phase and have to come from the same fitting. Channels of a recording: for the primary path, left is the outer and right the inner microphone; for the secondary path, left is the speaker signal and right the inner microphone.',
+			'importDialog.delay' => 'Measure the secondary path from the point where the chip plays the anti-noise, with its processing delay. Data of the speaker alone gives a wrong design that may howl.',
+			'importDialog.add' => 'Add files',
+			'importDialog.start' => ({required Object count}) => 'Import ${count} files',
+			'importDialog.failed' => ({required Object file}) => 'Not imported: ${file}',
+			'importDialog.types' => 'Measurement files',
 			_ => null,
 		};
 	}

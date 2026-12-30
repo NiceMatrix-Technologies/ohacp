@@ -99,3 +99,9 @@ code { font-size:.74rem; background:#F1F5F9; border-radius:4px; padding:0 4px; }
 .tip { display:flex; justify-content:space-between; align-items:center; gap:16px; border-top:1px solid var(--border); padding-top:12px; }
 .tip .t { font-size:.88rem; font-weight:600; margin-bottom:3px; } .check .x { color:var(--danger); font-weight:700; }
 .texts td, .texts th { font-size:.86rem; padding:9px 8px; }
+
+/* mockup-sound.html */
+.btn.small { padding:4px 10px; font-size:.74rem; } tr.sel td { background:rgba(37,99,235,.07); }
+.pair { display:flex; gap:8px; align-items:center; } .import td { padding:8px 6px; font-size:.8rem; }
+.pick { border:1px solid var(--border); border-radius:7px; padding:3px 7px; background:var(--surface); }
+.import .y { color:var(--success); font-weight:700; } .import .w { color:var(--warning); font-weight:700; } .import .x { color:var(--danger); font-weight:700; }

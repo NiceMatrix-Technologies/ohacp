@@ -23,6 +23,11 @@ String deviceProblem(Translations t, String code) => switch (code) {
   'protection' => t.deviceError.unstable,
   'noise_weak' => t.deviceError.noiseWeak,
   'path' => t.deviceError.path,
+  'sound_lost' => t.deviceError.soundLost,
+  'ear_denied' => t.deviceError.earDenied,
+  'ear_silent' => t.deviceError.earSilent,
+  'ear_overload' => t.deviceError.earOverload,
+  'ear_weak' => t.deviceError.earWeak,
   'cancelled' => t.deviceError.cancelled,
   _ => t.deviceError.other,
 };

@@ -7,22 +7,25 @@ import '../device/device.dart';
 import '../format.dart';
 import '../project/project.dart';
 import '../project/verification.dart';
+import '../sound/sound_setup.dart';
 import '../theme.dart';
 import '../widgets/basics.dart';
-import '../widgets/plot.dart';
 import 'check_dialog.dart';
 import 'connect_dialog.dart';
 import 'export_panel.dart';
+import 'fittings_panel.dart';
 import 'measure_parts.dart';
+import 'measured_panel.dart';
 import 'protection_dialog.dart';
 import 'protection_panel.dart';
 
 /// Step 4: the newest saved design, measured in the earphone, and the files for the firmware.
 class VerifyPage extends StatelessWidget {
-  const VerifyPage(this.project, this.device, {super.key, this.banner});
+  const VerifyPage(this.project, this.device, this.sound, {super.key, this.banner});
 
   final Project project;
   final Device device;
+  final SoundSetup sound;
   final Widget? banner;
 
   @override
@@ -33,7 +36,16 @@ class VerifyPage extends StatelessWidget {
       title: t.step.verify,
       trailing: _device(t),
       banner: banner,
-      left: [_measured(t, design, checks), _fittings(context, t, design, checks)],
+      left: [
+        MeasuredPanel(project, design, checks),
+        FittingsPanel(
+          project.settings,
+          checks,
+          onMeasure: design == null
+              ? null
+              : (k) => _connected(context, () => CheckDialog.show(context, project, device, sound, design, k)),
+        ),
+      ],
       right: [
         ProtectionPanel(
           design == null ? const {} : project.protection(design, checkedLevel),
@@ -67,150 +79,6 @@ class VerifyPage extends StatelessWidget {
           ),
         ],
       ],
-    );
-  }
-
-  Widget _measured(Translations t, int? design, List<FittingCheck> checks) {
-    final predicted = design == null
-        ? const <(double, double)>[]
-        : project.prediction(design, project.settings.levels.first.name);
-    final f = checks.isEmpty ? const <double>[] : [for (final p in checks.first.curve) p.$1];
-    List<double> over(double Function(Iterable<double>) of) => [
-      for (var i = 0; i < f.length; i++) of([for (final c in checks) c.curve[i].$2]),
-    ];
-    return Panel(
-      title: t.verify.measured,
-      subtitle: t.design.atInnerMic,
-      trailing: checks.isEmpty ? null : Tag(t.verify.badge, tone: Tone.good),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Stack(
-            alignment: Alignment.center,
-            children: [
-              Plot(
-                height: 190,
-                low: -40,
-                high: 15,
-                step: 5,
-                to: 10000,
-                label: '${t.verify.measured} ${t.design.atInnerMic}',
-                curves: [
-                  if (predicted.isNotEmpty)
-                    PlotLine(
-                      [for (final p in predicted) p.$1],
-                      [for (final p in predicted) p.$2],
-                      color: Tokens.muted,
-                      stroke: Stroke.dashed,
-                    ),
-                  if (checks.isNotEmpty) ...[
-                    PlotLine.area(
-                      f,
-                      over((v) => v.reduce((a, b) => a < b ? a : b)),
-                      over((v) => v.reduce((a, b) => a > b ? a : b)),
-                      color: Tokens.success,
-                    ),
-                    PlotLine(
-                      f,
-                      over((v) => v.reduce((a, b) => a + b) / v.length),
-                      color: Tokens.success,
-                      stroke: Stroke.thick,
-                    ),
-                  ],
-                ],
-              ),
-              if (checks.isEmpty) Tag(design == null ? t.verify.noDesign : t.verify.notMeasured),
-            ],
-          ),
-          Legend([
-            if (checks.isNotEmpty)
-              LegendEntry(
-                t.verify.average(count: checks.length),
-                color: Tokens.success,
-                stroke: Stroke.thick,
-              ),
-            if (predicted.isNotEmpty) LegendEntry(t.verify.designed, color: Tokens.muted, stroke: Stroke.dashed),
-          ]),
-        ],
-      ),
-    );
-  }
-
-  Widget _fittings(BuildContext context, Translations t, int? design, List<FittingCheck> checks) {
-    final s = project.settings;
-    Widget cell(String text, {TextStyle? style}) => Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
-      child: Text(text, style: style ?? Styles.body.copyWith(fontSize: 12)),
-    );
-    final next = [for (var k = 1; k <= Project.most; k++) k]
-        .where((k) => !checks.any((c) => c.fitting == k && c.noiseDba != null))
-        .firstOrNull;
-    return Panel(
-      title: t.verify.perFitting,
-      trailing: Button(
-        t.verify.measureFitting(number: next ?? Project.most),
-        primary: true,
-        small: true,
-        onPressed: design == null || next == null
-            ? null
-            : () => _connected(context, () => CheckDialog.show(context, project, device, design, next)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Table(
-            defaultVerticalAlignment: TableCellVerticalAlignment.middle,
-            columnWidths: const {
-              0: FlexColumnWidth(1),
-              1: FlexColumnWidth(1.6),
-              2: FlexColumnWidth(1.6),
-              3: FlexColumnWidth(1.2),
-              4: FlexColumnWidth(0.9),
-            },
-            border: const TableBorder(
-              horizontalInside: BorderSide(color: Tokens.border),
-              bottom: BorderSide(color: Tokens.border),
-            ),
-            children: [
-              TableRow(
-                children: [
-                  for (final h in [t.measure.fitting, t.verify.mean, t.verify.boost, t.verify.noise, t.verify.result])
-                    cell(h, style: Styles.label),
-                ],
-              ),
-              for (final c in checks)
-                TableRow(
-                  children: [
-                    cell('${c.fitting}'),
-                    cell('${tenths(c.meanDb)} dB'),
-                    cell(t.verify.boostValue(db: tenths(c.boostDb), frequency: frequency(c.boostHz))),
-                    cell(c.noiseDba == null ? '–' : '${c.noiseDba! < 0 ? '' : '+'}${tenths(c.noiseDba!)} dB(A)'),
-                    Padding(
-                      padding: const EdgeInsets.all(5),
-                      child: Align(
-                        alignment: Alignment.centerLeft,
-                        child: switch (c.passes(s)) {
-                          true => Tag(t.verify.pass, tone: Tone.good),
-                          false => Tag(t.verify.fail, tone: Tone.bad),
-                          null => Tag(t.verify.pending),
-                        },
-                      ),
-                    ),
-                  ],
-                ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Text(
-            t.verify.criteria(
-              reduction: plain(s.passReductionDb),
-              boost: plain(s.passBoostDb),
-              noise: plain(s.passNoiseDba),
-            ),
-            style: Styles.hint,
-          ),
-        ],
-      ),
     );
   }
 }

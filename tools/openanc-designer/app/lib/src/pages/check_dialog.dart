@@ -7,6 +7,7 @@ import '../device/check_run.dart';
 import '../device/device.dart';
 import '../format.dart';
 import '../project/project.dart';
+import '../sound/sound_setup.dart';
 import '../theme.dart';
 import 'run_dialog.dart';
 
@@ -16,8 +17,16 @@ class CheckDialog extends StatelessWidget {
 
   final CheckRun run;
 
-  static Future<void> show(BuildContext context, Project project, Device device, int design, int fitting) async {
-    final run = CheckRun(project, device, design, fitting);
+  static Future<void> show(
+    BuildContext context,
+    Project project,
+    Device device,
+    SoundSetup sound,
+    int design,
+    int fitting,
+  ) async {
+    final ear = device.simulated ? null : sound.ear;
+    final run = CheckRun(project, device, design, fitting, noise: sound.noise, ear: ear);
     await showDialog<void>(context: context, barrierDismissible: false, builder: (_) => CheckDialog(run));
     run.dispose();
   }

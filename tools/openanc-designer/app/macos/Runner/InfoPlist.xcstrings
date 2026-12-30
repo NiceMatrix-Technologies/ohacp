@@ -17,6 +17,23 @@
           }
         }
       }
+    },
+    "NSMicrophoneUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Records the microphone of the ear simulator, to measure the level at the eardrum."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用来录人工耳麦克风的声音，测量耳膜处的声级。"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

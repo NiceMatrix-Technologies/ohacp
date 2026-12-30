@@ -29,7 +29,7 @@ function plot(id, o) {
   for (let v = o.ymin; v <= o.ymax + 1e-9; v += o.ystep) {
     el("line", { x1: L, x2: W - R, y1: Y(v), y2: Y(v), stroke: v === 0 ? C.grey : C.border }, svg);
     el("text", { x: L - 4, y: Y(v) + 3, "text-anchor": "end", "font-size": 9, fill: C.text2 }, svg)
-      .textContent = (v > 0 ? "+" : "") + v;
+      .textContent = (v > 0 && !o.unsigned ? "+" : "") + v;
   }
   for (const [f, s] of [[50, "50"], [100, "100"], [200, "200"], [500, "500"], [1000, "1k"],
                         [2000, "2k"], [5000, "5k"], [10000, "10k"], [20000, "20k"]]) {
@@ -89,6 +89,14 @@ window.addEventListener("DOMContentLoaded", () => {
     { f: total, color: C.grey, width: 2, dash: "5 3" },
     { lo: f => measured(f) - 2.5, hi: f => measured(f) + 2.5, color: C.ok },
     { f: measured, color: C.ok, width: 2.2 } ] });
+  const open = f => 72 - 1.2 * lg(f / 1000) + 11 * bell(f, 2800, 0.5) - 5 * Math.max(0, lg(f / 9000));
+  const worn = (fc, off) => f => open(f) + off - 24 / (1 + Math.pow(fc / f, 1.3)) - 5 * bell(f, 3000, 0.5);
+  plot("ear-levels", { ymin: 30, ymax: 90, ystep: 10, unsigned: true, series: [
+    { f: open, color: C.grey, width: 2, dash: "5 3" }, ...[[600, 0], [640, 0.8], [570, -0.7], [900, 1]].map(
+      ([fc, off]) => ({ f: worn(fc, off), color: C.accent })) ] });
+  const ear = f => measured(f) * 0.9 + 1.5 * bell(f, 1400, 0.4);
+  plot("meas-ear", { ymin: -35, ymax: 10, ystep: 5, fmax: 10000, series: [
+    { lo: f => ear(f) - 2.5, hi: f => ear(f) + 2.5, color: C.ok }, { f: ear, color: C.ok, width: 2.2 } ] });
   plot("fb-loop", { ymin: -30, ymax: 20, ystep: 10, band: [80, 800], series: [
     { lo: f => loop(f) - 2.5, hi: f => loop(f) + 2, color: C.accent },
     { f: loop, color: C.accent, width: 2.2 } ] });

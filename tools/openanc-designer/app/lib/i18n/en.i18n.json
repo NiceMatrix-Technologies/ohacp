@@ -29,14 +29,9 @@
   },
   "measure": {
     "settings": "Setup",
-    "ear": "Ear simulator",
-    "soundCard": "Sound card",
-    "calibration": "Ear simulator calibration",
+    "calibration": "Calibration",
     "none": "not connected",
-    "source": "Earphone microphones",
-    "sourceChannel": "OHACP channel",
-    "sourceVendor": "Chip USB",
-    "sourceFile": "Import",
+    "sourceChannel": "OHACP debug channel",
     "stimulus": "Stimulus",
     "sweep": "Log sweep 20 Hz–20 kHz · {repeats} averages",
     "items": "Measurements",
@@ -68,7 +63,19 @@
     "repeat": "Repeat fitting {number}",
     "start": "Measure fitting {number}",
     "empty": "Nothing measured yet",
-    "damaged": "Cannot read {file}"
+    "damaged": "Cannot read {file}",
+    "earphoneMics": "Earphone microphones",
+    "earMic": "Ear simulator microphone",
+    "input": "{name} · input {number}",
+    "speaker": "Loudspeaker",
+    "standardOutput": "System default output",
+    "calibrated": "{db} dB · {day} ✓",
+    "setUp": "Sound card",
+    "importFiles": "Import files",
+    "openStart": "Measure the open ear",
+    "earLevel": "level at the eardrum ({unit})",
+    "openCurve": "Open ear (no earphone)",
+    "isolation": "The difference between the lines is what the earphone keeps out without noise cancellation, and what transparency has to give back."
   },
   "design": {
     "feedforward": "Feedforward",
@@ -187,7 +194,12 @@
     "stopped": "stopped by itself, no howling",
     "quiet": "no howling",
     "howled": "howling: failed",
-    "colon": ": "
+    "colon": ": ",
+    "atInner": "Inner mic",
+    "atEar": "Eardrum",
+    "atEarHint": "At the eardrum of the ear simulator, relative to ANC off",
+    "earMean": "Mean at the eardrum",
+    "criteriaEar": " All at the inner microphone; the values at the eardrum are for information."
   },
   "check": {
     "title": "Measure the design, fitting {number}",
@@ -294,10 +306,11 @@
     "noiseHint": "The loudspeaker plays noise",
     "left": "{seconds} s left",
     "copying": "copying to the computer",
-    "passiveHint": "Recorded by the ear simulator · skipped without a sound card",
+    "passiveHint": "recorded by the ear simulator · skipped without a sound card",
     "begin": "Start",
     "stop": "Stop",
-    "close": "Done"
+    "close": "Done",
+    "passiveBeside": "recorded by the ear simulator at the same time"
   },
   "bandDialog": {
     "feedforward": "Feedforward band",
@@ -339,7 +352,12 @@
     "cancelled": "Stopped.",
     "other": "Something failed. Try again.",
     "noBlock": "This design version has no signed parameters; it may have been saved before the key was made. Save a new version in “Design”.",
-    "unstable": "The earphone’s protection stopped the ANC: this design is not stable here. Lower the feedback gain, or make the feedback band narrower."
+    "unstable": "The earphone’s protection stopped the ANC: this design is not stable here. Lower the feedback gain, or make the feedback band narrower.",
+    "soundLost": "The sound card is gone. Connect it and measure again.",
+    "earDenied": "The ear simulator cannot be recorded: the system does not allow it. Let OpenANC Designer use the microphone in the system settings.",
+    "earSilent": "The ear simulator microphone gives no signal. Check its cable, its power and the input of the sound card.",
+    "earOverload": "The ear simulator microphone is overloaded. Lower the input gain of the sound card and repeat. The open ear and passive isolation measured before have to be repeated too.",
+    "earWeak": "The loudspeaker noise is not loud enough above the background. Turn it up and repeat. The open ear and passive isolation measured before have to be repeated too."
   },
   "advice": {
     "badge": "Suggestion",
@@ -395,5 +413,51 @@
     "example": "Example project",
     "exampleHint": "A synthetic earphone with calculated data. Practise all four steps without a real one.",
     "failed": "Cannot open {path}"
+  },
+  "openEar": {
+    "title": "Measure the open ear",
+    "hint": "Take the earphone off the ear simulator. Do not move the ear simulator or the loudspeaker, and do not change the volume.",
+    "quiet": "Background",
+    "quietHint": "no sound, {seconds} s · keep quiet",
+    "noise": "Open ear",
+    "noiseHint": "the loudspeaker plays noise, {seconds} s"
+  },
+  "sound": {
+    "title": "Sound card",
+    "meter": "Speak into the ear simulator: this moves",
+    "level": "{db} dBFS",
+    "tryOut": "Play noise",
+    "calibrate": "Calibrate",
+    "calibrateTitle": "Calibration (optional)",
+    "calibrateHint": "Put a sound calibrator (1 kHz) on the ear simulator microphone, then press Calibrate. Transparency can be designed without it; the plots then show no sound pressure level.",
+    "calibrated": "Calibrated · {day}",
+    "noTone": "No 1 kHz tone heard. Is the calibrator on, and does it sit tightly?",
+    "keep": "From now on leave the gain of the sound card, the volume and the place of the loudspeaker as they are. After a change, measure the open ear and passive isolation again.",
+    "input": "Input {number}"
+  },
+  "importDialog": {
+    "title": "Import measurement files",
+    "hint": "Frequency responses (CSV, TXT, FRD) and two-channel recordings (WAV). The originals stay as they are; the project keeps a copy.",
+    "file": "File",
+    "content": "Content",
+    "use": "Use as",
+    "check": "Check",
+    "complex": "Real, imaginary",
+    "polar": "Level (dB), phase",
+    "level": "Level (dB)",
+    "recording": "Recording · {rate} kHz · {seconds} s",
+    "coherence": "Coherence {value}",
+    "replaces": "Replaces a measurement",
+    "noPhase": "No phase, cannot be used",
+    "range": "Needs {from} to {to}, this file has only {covers}",
+    "unreadable": "No frequencies and values found",
+    "backwards": "The phase runs backwards, cannot be used",
+    "twice": "Same use as another file",
+    "pairs": "The secondary and the primary path need phase and have to come from the same fitting. Channels of a recording: for the primary path, left is the outer and right the inner microphone; for the secondary path, left is the speaker signal and right the inner microphone.",
+    "delay": "Measure the secondary path from the point where the chip plays the anti-noise, with its processing delay. Data of the speaker alone gives a wrong design that may howl.",
+    "add": "Add files",
+    "start": "Import {count} files",
+    "failed": "Not imported: {file}",
+    "types": "Measurement files"
   }
 }

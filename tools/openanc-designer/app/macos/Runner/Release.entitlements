@@ -3,5 +3,7 @@
 <!-- No app sandbox: the app works on project folders anywhere and starts its helper for the earphone. -->
 <plist version="1.0">
 <dict>
+	<key>com.apple.security.device.audio-input</key>
+	<true/>
 </dict>
 </plist>

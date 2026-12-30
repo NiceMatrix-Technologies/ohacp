@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import 'dart:async';
 import 'dart:io';
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
@@ -15,20 +16,27 @@ import 'package:openanc_designer/src/app.dart';
 import 'package:openanc_designer/src/device/check_run.dart';
 import 'package:openanc_designer/src/device/device.dart';
 import 'package:openanc_designer/src/device/fitting_run.dart';
+import 'package:openanc_designer/src/device/open_ear_run.dart';
 import 'package:openanc_designer/src/device/protection_run.dart';
 import 'package:openanc_designer/src/device/stage_run.dart';
 import 'package:openanc_designer/src/pages/advice_strip.dart';
 import 'package:openanc_designer/src/pages/band_dialog.dart';
 import 'package:openanc_designer/src/pages/check_dialog.dart';
 import 'package:openanc_designer/src/pages/connect_dialog.dart';
+import 'package:openanc_designer/src/pages/import_dialog.dart';
 import 'package:openanc_designer/src/pages/level_dialog.dart';
 import 'package:openanc_designer/src/pages/measure_dialog.dart';
+import 'package:openanc_designer/src/pages/open_ear_dialog.dart';
 import 'package:openanc_designer/src/pages/protection_dialog.dart';
+import 'package:openanc_designer/src/pages/sound_dialog.dart';
 import 'package:openanc_designer/src/pages/start_page.dart';
 import 'package:openanc_designer/src/pages/workspace.dart';
+import 'package:openanc_designer/src/project/import_file.dart';
 import 'package:openanc_designer/src/project/project.dart';
 import 'package:openanc_designer/src/project/recents.dart';
 import 'package:openanc_designer/src/project/verification.dart';
+import 'package:openanc_designer/src/sound/ear_microphone.dart';
+import 'package:openanc_designer/src/sound/sound_setup.dart';
 
 import 'support.dart';
 
@@ -68,6 +76,7 @@ void main() {
   late Directory folder;
   late Project project;
   late _Device device;
+  late SoundSetup sound;
   late GlobalKey picture;
 
   setUpAll(() async {
@@ -80,6 +89,7 @@ void main() {
   setUp(() {
     folder = makeProject();
     device = _Device();
+    sound = SoundSetup(FakeSound(), null);
   });
   tearDown(() => folder.deleteSync(recursive: true));
 
@@ -131,8 +141,14 @@ void main() {
     });
   }
 
-  Widget workspace(WorkStep step) =>
-      Workspace(key: UniqueKey(), project: project, device: device, first: step, trials: false);
+  Widget workspace(WorkStep step) => Workspace(
+    key: UniqueKey(),
+    project: project,
+    device: device,
+    sound: sound,
+    first: step,
+    trials: false,
+  );
 
   Future<void> open(WidgetTester tester, {bool save = false}) => tester.runAsync(() async {
     project = Project(folder.path);
@@ -263,6 +279,178 @@ void main() {
     expect(tester.widget<FilledButton>(ready).onPressed, isNotNull);
   }, skip: noFonts);
 
+  testWidgets('with an ear simulator: levels at the eardrum, and the change there', (tester) async {
+    await open(tester, save: true);
+    // The loudspeaker at 70 dB SPL and some passive isolation, in bands of a sixth of an octave.
+    void level(String name, double Function(double f) db) {
+      final lines = ['# unit Pa', 'freq_hz,re,im,coherence'];
+      for (var i = 0; i < 384; i++) {
+        final f = 20 * math.pow(1000, i / 383).toDouble();
+        lines.add('$f,${20e-6 * math.pow(10, db(f) / 20)},0,1');
+      }
+      File(project.path('measurements', '$name.csv')).writeAsStringSync('${lines.join('\n')}\n');
+    }
+
+    double openEar(double f) => 70 + 12 * math.exp(-math.pow(math.log(f / 2800), 2) * 2);
+    level('O', openEar);
+    for (var k = 1; k <= 3; k++) {
+      level('P$k', (f) => openEar(f) - (25 + k) / (1 + math.pow(700 / f, 1.3)));
+    }
+    project.readFiles();
+    sound.change(
+      input: const EarInput('ea', 'USB Audio CODEC (2- high speed)', 0),
+      output: (id: '5b', name: 'USB Audio CODEC (2- high speed)'),
+      calibration: Calibration(94, 0.02, DateTime.now()),
+    );
+    for (final (k, ear) in [(1, true), (2, true), (3, false)]) {
+      final curve = [
+        for (final f in [50, 100, 200, 500, 1000, 2000, 4000, 10000]) [f, f < 1500 ? -24 + k : 1.5],
+      ];
+      void write(String kind, String json) => File(project.path('verification', '1-$checkedLevel/$k-$kind.json'))
+        ..parent.createSync(recursive: true)
+        ..writeAsStringSync(json);
+      write('noise', '{"curve": $curve, "mean_db": -24.1, "boost_db": 1.9, "boost_hz": 3100, "outer_db": -30}');
+      write('quiet', '{"noise_dba": 1.4, "outer_db": -70}');
+      if (ear) write('ear', '{"curve": $curve, "mean_db": -21.8, "boost_db": 1.5, "boost_hz": 2000}');
+    }
+    for (final locale in AppLocale.values) {
+      final t = locale.translations;
+      for (final (size, label) in [(_normal, 'normal'), (_smallest, 'smallest')]) {
+        final name = '${locale.languageCode}-$label';
+        await show(tester, locale, size, workspace(WorkStep.measure));
+        await settle(tester);
+        await tester.tap(find.text(t.measure.passive));
+        await tester.pump();
+        expect(find.textContaining('dB SPL'), findsOneWidget);
+        expect(find.text(t.measure.isolation), findsOneWidget);
+        await check(tester, 'ear-passive-$name');
+        await tester.tap(find.text(t.measure.open));
+        await tester.pump();
+        final start = find.widgetWithText(FilledButton, t.measure.openStart);
+        expect(tester.widget<FilledButton>(start).onPressed, isNotNull);
+        await check(tester, 'ear-open-$name');
+        await show(tester, locale, size, workspace(WorkStep.verify));
+        await settle(tester);
+        expect(find.text('−21.8 dB'), findsNWidgets(2));
+        await tester.tap(find.text(t.verify.atEar));
+        await tester.pump();
+        expect(find.text(t.verify.atEarHint), findsOneWidget);
+        await check(tester, 'ear-verified-$name');
+      }
+    }
+  }, skip: noFonts);
+
+  testWidgets('the sound card', (tester) async {
+    final card = sound.card as FakeSound;
+    for (final locale in AppLocale.values) {
+      final t = locale.translations;
+      final setup = SoundSetup(card, null);
+      card.tone = 0;
+      await show(
+        tester,
+        locale,
+        _smallest,
+        ColoredBox(
+          color: const Color(0xFF8B94A3),
+          child: SoundDialog(setup, key: UniqueKey()),
+        ),
+      );
+      await check(tester, 'sound-none-${locale.languageCode}');
+      await tester.tap(find.text(t.measure.none).first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('USB Audio').last);
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(card.listening, isTrue);
+      expect(find.text(t.sound.level(db: '−65')), findsOneWidget); // the room
+      await tester.tap(find.text(t.sound.tryOut));
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(card.playing, isTrue);
+      expect(find.text(t.sound.level(db: '−25')), findsOneWidget);
+      await tester.tap(find.text(t.run.stop));
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(card.playing, isFalse);
+
+      // Nothing on the microphone, then the calibrator.
+      Future<void> calibrate(Finder result) async {
+        await tester.tap(find.text(t.sound.calibrate));
+        for (var i = 0; result.evaluate().isEmpty && i < 200; i++) {
+          await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+          await tester.pump(const Duration(milliseconds: 100));
+        }
+        expect(result, findsOneWidget);
+      }
+
+      await calibrate(find.text(t.sound.noTone));
+      await check(tester, 'sound-no-tone-${locale.languageCode}');
+      card.tone = 0.05;
+      await calibrate(find.textContaining('✓'));
+      await check(tester, 'sound-calibrated-${locale.languageCode}');
+
+      // Unplugged and back again.
+      card.unplugged = true;
+      await tester.pump(const Duration(milliseconds: 100));
+      for (var i = 0; i < 22; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(find.text(t.deviceError.soundLost), findsOneWidget);
+      await check(tester, 'sound-lost-${locale.languageCode}');
+      card.unplugged = false;
+      for (var i = 0; i < 22; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(find.text(t.deviceError.soundLost), findsNothing);
+      await tester.pumpWidget(const SizedBox());
+      expect((card.listening, card.playing), (false, false));
+    }
+  }, skip: noFonts);
+
+  testWidgets('files of other software', (tester) async {
+    await open(tester);
+    String table(String name, {bool phase = true, double to = 20000}) {
+      final out = StringBuffer(phase ? 'freq_hz,re,im\n' : 'Freq(Hz) dB\n');
+      for (var i = 0; i < 200; i++) {
+        final f = 20 * math.pow(to / 20, i / 199);
+        out.writeln(phase ? '$f,${math.cos(f * 3e-4)},${-math.sin(f * 3e-4)}' : '$f -6.0');
+      }
+      return (File(project.path('elsewhere', name))
+            ..parent.createSync()
+            ..writeAsStringSync('$out'))
+          .path;
+    }
+
+    final files = <ImportFile>[];
+    await tester.runAsync(() async {
+      final noise = [for (var i = 0; i < 96000; i++) math.sin(i * i / 9e4)];
+      writeWav(project.path('elsewhere', 'noise_fitting5.wav'), noise, noise);
+      for (final f in [
+        table('S5.csv'),
+        project.path('elsewhere', 'noise_fitting5.wav'),
+        table('P1 worn.txt', phase: false),
+        table('S6.frd', phase: false),
+        table('R6 only up to ten kilohertz.csv', to: 10000),
+      ]) {
+        files.add(await ImportFile.look(f, project, files));
+      }
+    });
+    for (final locale in AppLocale.values) {
+      final t = locale.translations;
+      await show(
+        tester,
+        locale,
+        _smallest,
+        ColoredBox(
+          color: const Color(0xFF8B94A3),
+          child: ImportDialog(project, files, key: UniqueKey()),
+        ),
+      );
+      expect(find.textContaining(t.importDialog.noPhase), findsOneWidget);
+      expect(find.textContaining(t.importDialog.replaces), findsOneWidget);
+      expect(find.text(t.importDialog.start(count: 3)), findsOneWidget);
+      await check(tester, 'import-${locale.languageCode}');
+    }
+  }, skip: noFonts);
+
   testWidgets('the suggestions', (tester) async {
     await open(tester);
     const before = Outcome(reductionDb: 24.2, boostDb: 3.6, boostHz: 3100, macPerSecond: 3.1e6);
@@ -329,7 +517,7 @@ void main() {
 
     for (final locale in AppLocale.values) {
       final t = locale.translations;
-      final run = CheckRun(project, device, 1, 5);
+      final run = CheckRun(project, device, 1, 5, noise: sound.noise);
       run.states[CheckStage.load] = StageState.done;
       run.states[CheckStage.noise] = StageState.running;
       run
@@ -388,7 +576,19 @@ void main() {
       await check(tester, 'connect-failed-${locale.languageCode}');
       expect(find.text(t.deviceError.notFound), findsOneWidget);
 
-      final run = FittingRun(project, device, 5);
+      final ear = EarMicrophone(sound.card, const EarInput('ea', 'USB Audio', 0), null);
+      final beside = FittingRun(project, device, 5, noise: sound.noise, ear: ear);
+      beside.states[Path.secondary] = StageState.done;
+      beside.states[Path.primary] = beside.states[Path.passive] = StageState.running;
+      beside
+        ..done = 0.4
+        ..secondsLeft = 9;
+      await dialog(locale, 'measure-dialog-ear', MeasureDialog(beside));
+      expect(find.text(t.run.passiveBeside), findsOneWidget);
+      final openEar = OpenEarRun(project, ear, sound.noise);
+      await dialog(locale, 'open-ear-begin', OpenEarDialog(openEar));
+
+      final run = FittingRun(project, device, 5, noise: sound.noise);
       await dialog(locale, 'measure-dialog-begin', MeasureDialog(run));
       run.states[Path.secondary] = StageState.done;
       run.states[Path.primary] = StageState.running;

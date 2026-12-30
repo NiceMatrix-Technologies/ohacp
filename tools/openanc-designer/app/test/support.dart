@@ -2,7 +2,10 @@
 // SPDX-License-Identifier: Apache-2.0
 import 'dart:io';
 import 'dart:math' as math;
+import 'dart:typed_data';
 
+import 'package:openanc_designer/src/device/device.dart';
+import 'package:openanc_designer/src/sound/sound_card.dart';
 import 'package:path/path.dart' as p;
 
 /// A project with the paths of a synthetic earphone, the one of core/tests/plant.c: three fittings, pure delays
@@ -94,3 +97,105 @@ List<double> _peak(double f, double q, double db) {
 
 /// Python 3 as it is called here; the helper needs it anyway.
 final python = Platform.isWindows ? 'python' : 'python3';
+
+/// A room with a loudspeaker and an ear simulator: white noise, quiet or loud. What it records is as long as
+/// [seconds], whatever the time that passed.
+class FakeSound extends SoundCard {
+  static const ear = SoundDevice('ea', 'USB Audio', 4), other = SoundDevice('0b', 'Built-in Microphone', 1);
+  static const speaker = SoundDevice('5b', 'USB Audio', 2, standard: true);
+
+  /// Amplitudes; the noise is what gets into the ear.
+  double noise = 0.1, room = 0.001;
+  bool allowed = true, unplugged = false, playing = false, listening = false;
+
+  /// A tone in the ear instead of everything else.
+  double tone = 0;
+  static const seconds = 5;
+
+  @override
+  SoundDevices devices() =>
+      unplugged ? (inputs: const [other], outputs: const []) : (inputs: const [ear, other], outputs: const [speaker]);
+
+  @override
+  Future<bool> mayListen() async => allowed;
+
+  void _there() {
+    if (unplugged) throw const DeviceException('sound_lost', '');
+  }
+
+  @override
+  void listen(String id, int channel) {
+    _there();
+    listening = true;
+  }
+
+  double get _now => playing ? noise : room;
+
+  @override
+  ({double power, double peak}) meter() {
+    _there();
+    if (!listening) throw const DeviceException('sound_lost', 'closed');
+    return (power: _now * _now / 3, peak: _now);
+  }
+
+  @override
+  void keep() => _there();
+
+  @override
+  void save(String wav, {int trimMs = 0}) {
+    _there();
+    final random = math.Random(7), a = _now;
+    writeWav(wav, [
+      for (var i = 0; i < 48000 * seconds; i++)
+        tone > 0
+            ? tone * math.sin(2 * math.pi * 1000 * i / 48000)
+            : (a * (2 * random.nextDouble() - 1)).clamp(-1.0, 1.0),
+    ]);
+  }
+
+  @override
+  void deafen() => listening = false;
+
+  @override
+  void play(String id, Int16List samples) {
+    _there();
+    playing = true;
+  }
+
+  @override
+  void checkPlaying() => _there();
+
+  @override
+  void silence() => playing = false;
+}
+
+/// 48 kHz, 32 bit float; [right] makes it two channels.
+void writeWav(String path, List<double> left, [List<double>? right]) {
+  final channels = right == null ? 1 : 2, n = left.length * channels, out = ByteData(44 + 4 * n);
+  void text(int at, String s) {
+    for (var i = 0; i < s.length; i++) {
+      out.setUint8(at + i, s.codeUnitAt(i));
+    }
+  }
+
+  text(0, 'RIFF');
+  text(8, 'WAVEfmt ');
+  text(36, 'data');
+  out
+    ..setUint32(4, 36 + 4 * n, Endian.little)
+    ..setUint32(16, 16, Endian.little)
+    ..setUint16(20, 3, Endian.little)
+    ..setUint16(22, channels, Endian.little)
+    ..setUint32(24, 48000, Endian.little)
+    ..setUint32(28, 48000 * 4 * channels, Endian.little)
+    ..setUint16(32, 4 * channels, Endian.little)
+    ..setUint16(34, 32, Endian.little)
+    ..setUint32(40, 4 * n, Endian.little);
+  for (var i = 0; i < left.length; i++) {
+    out.setFloat32(44 + 4 * channels * i, left[i], Endian.little);
+    if (right != null) out.setFloat32(48 + 8 * i, right[i], Endian.little);
+  }
+  File(path)
+    ..parent.createSync(recursive: true)
+    ..writeAsBytesSync(out.buffer.asUint8List());
+}

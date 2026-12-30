@@ -13,7 +13,7 @@ const checkedLevel = 'level1';
 
 /// What was measured with a design in the earphone (verification/, written by device/oad_serve.py).
 class FittingCheck {
-  FittingCheck(this.fitting, this.curve, this.meanDb, this.boostDb, this.boostHz, this.noiseDba);
+  FittingCheck(this.fitting, this.curve, this.meanDb, this.boostDb, this.boostHz, this.noiseDba, [this.ear]);
 
   final int fitting;
 
@@ -23,6 +23,13 @@ class FittingCheck {
 
   /// Null until it was measured in silence.
   final double? noiseDba;
+
+  /// The change at the ear simulator, for information: not every desk has one.
+  final ({List<(double, double)> curve, double meanDb})? ear;
+
+  static List<(double, double)> _curve(Map<String, dynamic> j) => [
+    for (final v in j['curve'] as List) (_number((v as List)[0]), _number(v[1])),
+  ];
 
   /// Null while the noise is not measured.
   bool? passes(ProjectSettings s) {
@@ -36,15 +43,17 @@ class FittingCheck {
     final out = <FittingCheck>[];
     for (var k = 1; k <= 8; k++) {
       final noise = _read(p.join(folder, '$k-noise.json')), quiet = _read(p.join(folder, '$k-quiet.json'));
+      final ear = _read(p.join(folder, '$k-ear.json'));
       if (noise == null) continue;
       out.add(
         FittingCheck(
           k,
-          [for (final v in noise['curve'] as List) (_number((v as List)[0]), _number(v[1]))],
+          _curve(noise),
           _number(noise['mean_db']),
           _number(noise['boost_db']),
           _number(noise['boost_hz']),
           quiet == null ? null : _number(quiet['noise_dba']),
+          ear == null ? null : (curve: _curve(ear), meanDb: _number(ear['mean_db'])),
         ),
       );
     }

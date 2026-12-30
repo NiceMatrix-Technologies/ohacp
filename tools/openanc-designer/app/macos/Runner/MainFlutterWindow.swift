@@ -1,3 +1,4 @@
+import AVFoundation
 import Cocoa
 import FlutterMacOS
 
@@ -13,6 +14,13 @@ class MainFlutterWindow: NSWindow {
     self.center()
 
     RegisterGeneratedPlugins(registry: flutterViewController)
+
+    // lib/src/sound/sound_card.dart: Core Audio records silence, without an error, when the user has not agreed.
+    FlutterMethodChannel(name: "openanc_designer/system", binaryMessenger: flutterViewController.engine.binaryMessenger)
+      .setMethodCallHandler { call, result in
+        guard call.method == "mayListen" else { return result(FlutterMethodNotImplemented) }
+        AVCaptureDevice.requestAccess(for: .audio) { agreed in DispatchQueue.main.async { result(agreed) } }
+      }
 
     super.awakeFromNib()
   }

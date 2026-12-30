@@ -14,6 +14,7 @@ import '../learn/example.dart';
 import '../learn/guide.dart';
 import '../project/project.dart';
 import '../project/recents.dart';
+import '../sound/sound_setup.dart';
 import '../system.dart';
 import '../theme.dart';
 import '../widgets/basics.dart';
@@ -57,6 +58,7 @@ class _StartPageState extends State<StartPage> {
     });
     final navigator = Navigator.of(context), project = Project(folder);
     final device = p.equals(folder, _exampleFolder) ? Device.simulated() : Device();
+    final sound = SoundSetup.ofUser();
     try {
       if (create) await Project.create(folder);
       await project.open();
@@ -65,8 +67,12 @@ class _StartPageState extends State<StartPage> {
       setState(() => _busy = false);
       await navigator.push(
         MaterialPageRoute<void>(
-          builder: (_) =>
-              Workspace(project: project, device: device, first: project.canDesign ? WorkStep.measure : WorkStep.model),
+          builder: (_) => Workspace(
+            project: project,
+            device: device,
+            sound: sound,
+            first: project.canDesign ? WorkStep.measure : WorkStep.model,
+          ),
         ),
       );
       if (mounted) setState(() => _recent = widget.recents?.read() ?? const []);
@@ -79,6 +85,7 @@ class _StartPageState extends State<StartPage> {
       }
     } finally {
       device.dispose();
+      sound.dispose();
       project.dispose();
     }
   }
@@ -178,22 +185,11 @@ class _StartPageState extends State<StartPage> {
           if (i > 0) const Divider(height: 1, color: Tokens.border),
           _row(
             r.side.isEmpty ? r.name : '${r.name} · ${sideName(t, r.side)}',
-            '${r.folder} · ${_day(t, r.opened)}',
+            '${r.folder} · ${day(t, r.opened)}',
             Button(t.start.open, onPressed: _busy ? null : () => _open(r.folder)),
           ),
         ],
       ],
     ),
   );
-
-  static String _day(Translations t, DateTime at) {
-    final now = DateTime.now();
-    final days = DateTime(now.year, now.month, now.day).difference(DateTime(at.year, at.month, at.day)).inHours / 24;
-    String two(int v) => '$v'.padLeft(2, '0');
-    return switch (days.round()) {
-      0 => t.start.today(time: '${two(at.hour)}:${two(at.minute)}'),
-      1 => t.start.yesterday,
-      _ => '${at.year}-${two(at.month)}-${two(at.day)}',
-    };
-  }
 }

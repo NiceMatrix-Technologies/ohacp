@@ -38,10 +38,12 @@ void oad_sha256_add(oad_sha256_t *s, const void *data, size_t n);
 void oad_sha256_hex(oad_sha256_t *s, char hex[65]);
 int oad_sha256_file(const char *path, char hex[65]); /* 0, or -1 if unreadable */
 
-/* ---- two-channel recordings (oad_wav.c) ---- */
-/* Reads a two-channel PCM WAV (16, 24 or 32 bit), full scale = 1.0. *x and *y are allocated, free()
- * them. Returns 0, or -1 with err: other formats and files shorter than they say are refused. */
+/* ---- recordings (oad_wav.c) ---- */
+/* Reads a two-channel WAV (16, 24 or 32 bit PCM, 32 bit float), full scale = 1.0. *x and *y are allocated,
+ * free() them. Returns 0, or -1 with err: other formats and files shorter than they say are refused. */
 int oad_wav_load(const char *path, double **x, double **y, size_t *n, uint32_t *rate_hz, char err[OAD_ERR_MAX]);
+/* The same with one channel. */
+int oad_wav_load_mono(const char *path, double **x, size_t *n, uint32_t *rate_hz, char err[OAD_ERR_MAX]);
 
 /* Estimates the path from channel 1 to channel 2 of a recording and writes it as a measurement file,
  * never over an existing one. *low = lowest coherence between 100 Hz and 1 kHz. Returns 0, or -1 with
@@ -56,6 +58,59 @@ typedef struct {
     double falls_ms;   /* from its beginning until it gets quieter: the protection fades the output out */
 } oad_howl_t;
 int oad_howl_from_wav(const char *wav, oad_howl_t *out, char err[OAD_ERR_MAX]);
+
+/* ---- the ear simulator (oad_ear.c): recordings of its microphone, one channel ---- */
+typedef struct {
+    double peak;      /* largest sample; 1 = full scale */
+    double level_db;  /* whole recording, 20 Hz to 20 kHz: dB SPL when calibrated, else dB full scale */
+    double margin_db; /* how much louder than the silence, in the octave where it is least (125 Hz to 4 kHz) */
+} oad_ear_t;
+/* Writes the levels in bands a sixth of an octave wide as a measurement file, never over an existing one.
+ * quiet: a recording of the same microphone in silence, or NULL (margin_db is then 99). full_scale_pa: sound
+ * pressure of a full scale sample, 0 when not calibrated. The first line of the file tells the unit: levels
+ * are only compared within one (oad_measure.c). Returns 0, or -1 with err. */
+int oad_ear_level(const char *wav, const char *quiet, double full_scale_pa, const char *csv, oad_ear_t *out,
+                  char err[OAD_ERR_MAX]);
+
+#define OAD_EAR_BANDS 47u /* centres 50 Hz to 10 kHz, a sixth of an octave apart */
+typedef struct {
+    uint32_t n;
+    double f[OAD_EAR_BANDS], db[OAD_EAR_BANDS];
+    double mean_db;            /* 100 Hz to 1 kHz */
+    double boost_db, boost_hz; /* largest amplification, 0 if none */
+    double peak;               /* largest sample of both; 1 = full scale */
+    double level_db;           /* the first one, dB full scale */
+} oad_ear_change_t;
+/* What the noise cancellation changes in the ear: two recordings of the same outside noise. */
+int oad_ear_change(const char *off, const char *on, oad_ear_change_t *out, char err[OAD_ERR_MAX]);
+
+/* Level of the 1 kHz tone of a sound calibrator, RMS relative to full scale. -1 with err when the recording
+ * does not consist of it mostly. */
+int oad_ear_tone(const char *wav, double *rms, char err[OAD_ERR_MAX]);
+
+/* ---- files of other measuring software (oad_import.c) ---- */
+typedef enum {
+    OAD_COLUMNS_GUESS = -1,
+    OAD_COLUMNS_COMPLEX, /* frequency, real part, imaginary part[, coherence] */
+    OAD_COLUMNS_POLAR,   /* frequency, dB, degrees[, coherence] */
+    OAD_COLUMNS_LEVEL    /* frequency, dB */
+} oad_columns_t;
+
+typedef struct {
+    int recording;            /* a two-channel WAV file, else a table */
+    uint32_t rate_hz;         /* recording */
+    double seconds;           /* recording */
+    double coherence;         /* recording: lowest between 100 Hz and 1 kHz */
+    uint32_t columns;         /* table */
+    oad_columns_t meaning;    /* table: as asked, or guessed from the heading and the numbers */
+    double lo_hz, hi_hz;      /* frequencies covered */
+    double delay_us;          /* 200 Hz to 5 kHz; negative: the phase runs the wrong way. 0 without phase */
+} oad_import_t;
+/* What a file holds. Tables may use commas, semicolons, tabs or spaces, a decimal comma, comment lines and a
+ * heading. Returns 0, or -1 with err. */
+int oad_import_look(const char *file, oad_columns_t meaning, oad_import_t *out, char err[OAD_ERR_MAX]);
+/* Writes it as a measurement file, never over an existing one. */
+int oad_import(const char *file, oad_columns_t meaning, const char *csv, char err[OAD_ERR_MAX]);
 
 /* ---- project (oad_project.c) ---- */
 typedef struct {

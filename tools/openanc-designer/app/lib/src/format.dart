@@ -18,6 +18,18 @@ String frequency(double hz) => hz >= 1000 ? '${plain(hz / 1000, 1)} kHz' : '${hz
 
 String frequencyBand((double, double) band) => '${frequency(band.$1)}–${frequency(band.$2)}';
 
+/// Today with the time, else the day.
+String day(Translations t, DateTime at) {
+  final now = DateTime.now();
+  final days = DateTime(now.year, now.month, now.day).difference(DateTime(at.year, at.month, at.day)).inHours / 24;
+  String two(int v) => '$v'.padLeft(2, '0');
+  return switch (days.round()) {
+    0 => t.start.today(time: '${two(at.hour)}:${two(at.minute)}'),
+    1 => t.start.yesterday,
+    _ => '${at.year}-${two(at.month)}-${two(at.day)}',
+  };
+}
+
 /// Names of levels that are known; others appear as they are in project.ini.
 String levelName(Translations t, String name) => switch (name) {
   'strong' => t.level.strong,

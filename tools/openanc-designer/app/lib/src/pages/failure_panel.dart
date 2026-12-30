@@ -34,7 +34,7 @@ class FailurePanel extends StatelessWidget {
                   OadStage.measurements => t.error.measurements,
                   OadStage.design => t.design.notFound,
                   OadStage.export => t.error.export,
-                  OadStage.path || OadStage.howl => t.error.path,
+                  OadStage.path || OadStage.howl || OadStage.ear || OadStage.import => t.error.path,
                   OadStage.key => t.error.key,
                   OadStage.internal => t.error.internal,
                 }, style: Styles.h2),

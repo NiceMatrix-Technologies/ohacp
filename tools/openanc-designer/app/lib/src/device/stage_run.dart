@@ -8,14 +8,16 @@ import 'device.dart';
 
 enum StageState { waiting, running, done, skipped, failed }
 
-/// Steps with the earphone that belong together, one after the other. After a failure, start() goes on with
+/// Steps of a measurement that belong together, one after the other. After a failure, start() goes on with
 /// the one that failed.
 abstract class StageRun<S> extends ChangeNotifier {
   StageRun(this.project, this.device, List<S> stages, {Set<S> skipped = const {}})
     : states = {for (final s in stages) s: skipped.contains(s) ? StageState.skipped : StageState.waiting};
 
   final Project project;
-  final Device device;
+
+  /// Null when only the ear simulator is needed.
+  final Device? device;
   final Map<S, StageState> states;
 
   /// Of the running stage: 0 to 1, and what is left of the recording; null while it is copied to the computer.
@@ -61,8 +63,12 @@ abstract class StageRun<S> extends ChangeNotifier {
 
   void stop() {
     _cancelled = true;
-    if (running) device.stop();
+    if (running) device?.stop();
   }
+
+  /// stop() was called since the last start().
+  @protected
+  bool get cancelled => _cancelled;
 
   /// All stages have to be done again.
   @protected
@@ -77,15 +83,35 @@ abstract class StageRun<S> extends ChangeNotifier {
   @protected
   Future<Map<String, dynamic>> record(String command, int seconds, Map<String, Object> values) async {
     if (_cancelled) throw const DeviceException('cancelled', '');
-    return device.run(
+    return device!.run(
       command,
       values: values,
       progress: (fetching, part) {
+        onPhase(fetching);
         done = fetching ? 0.6 + 0.4 * part : 0.6 * part;
         secondsLeft = fetching ? null : ((1 - part) * seconds).ceil();
         _notify();
       },
     );
+  }
+
+  /// The earphone records, or has begun to copy; called often.
+  @protected
+  void onPhase(bool fetching) {}
+
+  /// Progress of something the earphone has no part in.
+  @protected
+  void report(double part, int seconds) {
+    done = part;
+    secondsLeft = ((1 - part) * seconds).ceil();
+    _notify();
+  }
+
+  /// Shows a stage that goes on beside the running one.
+  @protected
+  void beside(S stage, StageState state) {
+    states[stage] = state;
+    _notify();
   }
 
   void _set(S stage, StageState state) {

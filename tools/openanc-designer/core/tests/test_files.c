@@ -112,9 +112,11 @@ static void test_wav(void)
     len = wav(f, 16u, 1u, 1u);
     put(DIR "/a.wav", f, len);
     CHECK(oad_wav_load(DIR "/a.wav", &x, &y, &n, &rate, err) != 0); /* one channel */
-    len = wav(f, 32u, 2u, 3u);
+    CHECK(oad_wav_load_mono(DIR "/a.wav", &x, &n, &rate, err) == 0 && n == 4u && x[1] == -0.5 && x[3] == 0.25);
+    free(x);
+    len = wav(f, 24u, 2u, 3u);
     put(DIR "/a.wav", f, len);
-    CHECK(oad_wav_load(DIR "/a.wav", &x, &y, &n, &rate, err) != 0); /* floating point */
+    CHECK(oad_wav_load(DIR "/a.wav", &x, &y, &n, &rate, err) != 0); /* floating point has 32 bits */
     put(DIR "/a.wav", "RIFF", 4u);
     CHECK(oad_wav_load(DIR "/a.wav", &x, &y, &n, &rate, err) != 0);
     CHECK(remove(DIR "/a.wav") == 0);

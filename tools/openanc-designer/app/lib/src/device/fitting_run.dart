@@ -4,32 +4,47 @@ import 'dart:async';
 
 import '../core/oad.dart';
 import '../project/project.dart';
+import '../sound/ear_microphone.dart';
+import '../sound/noise_player.dart';
 import 'device.dart';
-import 'noise_player.dart';
 import 'stage_run.dart';
 
 /// Measures everything of one fitting while the earphone is not touched: first the earphone plays sweeps, then
-/// the loudspeaker noise. Both paths have to come from the same fitting, so what was there of it is put aside.
+/// the loudspeaker noise, which the ear simulator hears as well when there is one. All paths have to come from the
+/// same fitting, so what was there of it is put aside.
 class FittingRun extends StageRun<Path> {
-  /// The ear simulator needs a sound card, which the app does not use yet.
-  FittingRun(Project project, Device device, this.fitting, {NoisePlayer? noise})
-    : _noise = noise ?? NoisePlayer(),
-      super(project, device, const [Path.secondary, Path.primary, Path.passive], skipped: const {Path.passive});
+  FittingRun(Project project, Device device, this.fitting, {required this.noise, this.ear})
+    : super(project, device, const [
+        Path.secondary,
+        Path.primary,
+        Path.passive,
+      ], skipped: ear == null ? const {Path.passive} : const {});
 
   final int fitting;
-  final NoisePlayer _noise;
+  final NoisePlayer noise;
+  final EarMicrophone? ear;
 
-  static const sweepSeconds = 4, repeats = 2, noiseSeconds = 15;
+  static const sweepSeconds = 4, repeats = 2, noiseSeconds = 15, quietSeconds = 2;
 
   /// Quietly first; once more, louder, when the earphone hardly heard itself.
   static const sweepLevels = [-20, -14];
   static const minSweepCoherence = 0.9, minNoiseCoherence = 0.6;
 
-  @override
-  void prepare() => project.retire(fitting);
+  /// While the noise is recorded, and after it until the levels are calculated.
+  EarCompanion? _companion;
 
   @override
-  Future<void> run(Path stage) => stage == Path.secondary ? _sweep() : _noiseFromOutside();
+  void prepare() => project.retire(
+    fitting,
+    paths: {Path.secondary, Path.primary, if (ear != null) Path.passive},
+  );
+
+  @override
+  Future<void> run(Path stage) => switch (stage) {
+    Path.secondary => _sweep(),
+    Path.primary => _noiseFromOutside(),
+    _ => _passive(),
+  };
 
   Future<void> _sweep() async {
     for (final level in sweepLevels) {
@@ -43,13 +58,76 @@ class FittingRun extends StageRun<Path> {
     }
   }
 
-  Future<void> _noiseFromOutside() => _noise.during(() async {
-    final coherence = await _measure('noise', noiseSeconds, {'seconds': noiseSeconds});
-    if (coherence < minNoiseCoherence) {
-      project.retire(fitting, paths: {Path.primary});
-      throw DeviceException('noise_weak', 'coherence ${coherence.toStringAsFixed(2)}');
+  Future<void> _noiseFromOutside() async {
+    if (ear != null) {
+      beside(Path.passive, StageState.running);
+      _companion = EarCompanion(ear!, [_recording]);
+      await _open(_companion!);
     }
-  });
+    try {
+      await noise.during(() async {
+        final coherence = await _measure('noise', noiseSeconds, {'seconds': noiseSeconds});
+        if (coherence < minNoiseCoherence) {
+          project.retire(fitting, paths: {Path.primary});
+          throw DeviceException('noise_weak', 'coherence ${coherence.toStringAsFixed(2)}');
+        }
+      });
+    } on Object {
+      _companion = null;
+      rethrow;
+    } finally {
+      ear?.close();
+      if (ear != null) beside(Path.passive, StageState.waiting);
+    }
+  }
+
+  /// The silence before the noise. Without the ear simulator the earphone is measured all the same.
+  Future<void> _open(EarCompanion companion) async {
+    try {
+      await ear!.open();
+      await ear!.record(_quiet, quietSeconds, cancelled: () => cancelled);
+    } on DeviceException catch (e) {
+      if (e.code == 'cancelled') rethrow;
+      companion.problem = e;
+    }
+  }
+
+  @override
+  void onPhase(bool fetching) => _companion?.follow(fetching);
+
+  /// The levels of what was recorded beside the primary path; when that failed, once more without the earphone.
+  Future<void> _passive() async {
+    final companion = _companion;
+    _companion = null;
+    if (companion == null) {
+      await _again();
+    } else if (!companion.complete) {
+      throw companion.problem ?? const DeviceException('sound_lost', 'nothing recorded');
+    }
+    await ear!.level(_recording, _quiet, project.path('measurements', Path.passive.file(fitting)));
+  }
+
+  Future<void> _again() async {
+    project.retire(fitting, paths: {Path.passive});
+    if (device!.state == DeviceState.connected) await device!.run('off');
+    try {
+      await ear!.open();
+      await ear!.record(_quiet, quietSeconds, cancelled: () => cancelled);
+      await noise.during(
+        () => ear!.record(
+          _recording,
+          noiseSeconds,
+          progress: (done) => report(done, noiseSeconds),
+          cancelled: () => cancelled,
+        ),
+      );
+    } finally {
+      ear!.close();
+    }
+  }
+
+  String get _recording => project.path('recordings', '${Path.passive.letter}$fitting.wav');
+  String get _quiet => project.path('recordings', '${Path.passive.letter}$fitting-quiet.wav');
 
   /// Returns the lowest coherence between 100 Hz and 1 kHz.
   Future<double> _measure(String command, int seconds, Map<String, Object> values) async {

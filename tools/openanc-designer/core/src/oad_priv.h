@@ -18,6 +18,26 @@ int oad_cholesky_solve(double *a, double *b, uint32_t n);
 /* In-place radix-2 complex FFT, n a power of two (oad_tf.c). */
 void oad_fft(oad_c *a, uint32_t n);
 
+/* Power of a recording per bin of a Fourier transform, averaged over stretches (oad_spectrum.c). The bins of
+ * a signal add up to its mean square. */
+typedef struct {
+    uint32_t bins;
+    double width_hz;
+    double *power;
+} oad_spectrum_t;
+/* seg: a power of two; longer ones resolve low frequencies better. Returns 0, or -1 (too short, no memory). */
+int oad_spectrum_make(oad_spectrum_t *s, const double *x, size_t n, double rate_hz, uint32_t seg);
+/* Power from lo to hi; bins at the edges count in part. */
+double oad_spectrum_band(const oad_spectrum_t *s, double lo, double hi);
+void oad_spectrum_free(oad_spectrum_t *s);
+
+/* The path from channel 1 to channel 2 of a recording, on a grid of its own (oad_path.c). */
+int oad_path_estimate(const char *wav, oad_grid_t *g, oad_frd_t *h, double *seconds, char err[OAD_ERR_MAX]);
+/* Between 100 Hz and 1 kHz (oad_path.c). */
+double oad_lowest_coherence(const oad_grid_t *g, const oad_frd_t *h);
+/* -1 with err when the file is there already: measurements are never overwritten (oad_path.c). */
+int oad_new_file(const char *path, char err[OAD_ERR_MAX]);
+
 /* Largest |h| between lo and hi (oad_cap.c). */
 double oad_band_peak(const oad_grid_t *g, const oad_frd_t *h, double lo, double hi);
 

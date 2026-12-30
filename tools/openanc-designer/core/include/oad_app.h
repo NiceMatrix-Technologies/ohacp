@@ -6,7 +6,8 @@
  * What the desktop app calls through FFI. Every function returns a JSON text (UTF-8) that the caller
  * gives back to oad_app_free(), or NULL when there is no memory:
  *   {"ok": true, ...}
- *   {"ok": false, "stage": "project" | "measurements" | "design" | "export" | "path" | "howl" | "key",
+ *   {"ok": false, "stage": "project" | "measurements" | "design" | "export" | "path" | "howl" | "ear" | "import" |
+ *             "key",
  *    "detail": "English text for a log"}
  * File names are UTF-8. Not reentrant: one call at a time.
  */
@@ -35,6 +36,22 @@ OAD_APP_API char *oad_app_design(const char *dir, int save);
 
 /* oad_path_from_wav(): "coherence" is the lowest between 100 Hz and 1 kHz. */
 OAD_APP_API char *oad_app_path(const char *wav, const char *csv);
+
+/* oad_ear_level(): "peak", "level_db", "margin_db". quiet: "" for none; full_scale_pa 0: not calibrated. */
+OAD_APP_API char *oad_app_ear_level(const char *wav, const char *quiet, double full_scale_pa, const char *csv);
+
+/* oad_ear_change(): "curve": [[Hz, dB], ...], "mean_db", "boost_db", "boost_hz", "peak", "level_db". */
+OAD_APP_API char *oad_app_ear_change(const char *off, const char *on);
+
+/* oad_ear_tone(): "rms". */
+OAD_APP_API char *oad_app_ear_tone(const char *wav);
+
+/* oad_import_look(); meaning is an oad_columns_t. "recording": true with "rate_hz", "seconds", "coherence",
+ * or false with "columns", "meaning": "complex" | "polar" | "level", "delay_us"; both "covers_hz": [lo, hi]. */
+OAD_APP_API char *oad_app_look(const char *file, int meaning);
+
+/* oad_import(). */
+OAD_APP_API char *oad_app_import(const char *file, int meaning, const char *csv);
 
 /* oad_howl_from_wav(): "longest_ms", "falls_ms". */
 OAD_APP_API char *oad_app_howl(const char *wav);

@@ -58,6 +58,9 @@ class TranslationsZh with BaseTranslations<AppLocale, Translations> implements T
 	@override late final _Translations$deviceError$zh deviceError = _Translations$deviceError$zh._(_root);
 	@override late final _Translations$advice$zh advice = _Translations$advice$zh._(_root);
 	@override late final _Translations$learn$zh learn = _Translations$learn$zh._(_root);
+	@override late final _Translations$openEar$zh openEar = _Translations$openEar$zh._(_root);
+	@override late final _Translations$sound$zh sound = _Translations$sound$zh._(_root);
+	@override late final _Translations$importDialog$zh importDialog = _Translations$importDialog$zh._(_root);
 }
 
 // Path: app
@@ -124,14 +127,9 @@ class _Translations$measure$zh implements Translations$measure$en {
 
 	// Translations
 	@override String get settings => '测量设置';
-	@override String get ear => '人工耳';
-	@override String get soundCard => '声卡';
-	@override String get calibration => '人工耳麦克风校准';
+	@override String get calibration => '校准';
 	@override String get none => '未接入';
-	@override String get source => '耳机麦克风数据来源';
 	@override String get sourceChannel => 'OHACP 调试通道';
-	@override String get sourceVendor => '芯片厂商 USB';
-	@override String get sourceFile => '导入文件';
 	@override String get stimulus => '激励';
 	@override String sweep({required Object repeats}) => '对数扫频 20 Hz–20 kHz · ${repeats} 次平均';
 	@override String get items => '测量项';
@@ -164,6 +162,18 @@ class _Translations$measure$zh implements Translations$measure$en {
 	@override String start({required Object number}) => '开始测量佩戴 ${number}';
 	@override String get empty => '还没有测量';
 	@override String damaged({required Object file}) => '文件读不出来：${file}';
+	@override String get earphoneMics => '耳机麦克风';
+	@override String get earMic => '人工耳麦克风';
+	@override String input({required Object name, required Object number}) => '${name} · 输入 ${number}';
+	@override String get speaker => '外部音箱';
+	@override String get standardOutput => '系统默认输出';
+	@override String calibrated({required Object db, required Object day}) => '${db} dB · ${day} ✓';
+	@override String get setUp => '设置声卡';
+	@override String get importFiles => '导入文件';
+	@override String get openStart => '测量开放耳';
+	@override String earLevel({required Object unit}) => '耳膜处的声级（${unit}）';
+	@override String get openCurve => '开放耳（不戴耳机）';
+	@override String get isolation => '两条线的差，就是耳机不开降噪时挡住的声音，也是通透要补回的声音。';
 }
 
 // Path: design
@@ -304,6 +314,11 @@ class _Translations$verify$zh implements Translations$verify$en {
 	@override String get quiet => '无啸叫';
 	@override String get howled => '有啸叫，不通过';
 	@override String get colon => '：';
+	@override String get atInner => '内侧麦克风处';
+	@override String get atEar => '耳膜处';
+	@override String get atEarHint => '人工耳的耳膜处，相对 ANC 关';
+	@override String get earMean => '耳膜处平均';
+	@override String get criteriaEar => '都按内侧麦克风判断。耳膜处的数值供参考。';
 }
 
 // Path: check
@@ -463,6 +478,7 @@ class _Translations$run$zh implements Translations$run$en {
 	@override String get begin => '开始';
 	@override String get stop => '停止';
 	@override String get close => '完成';
+	@override String get passiveBeside => '人工耳同时录音';
 }
 
 // Path: bandDialog
@@ -526,6 +542,11 @@ class _Translations$deviceError$zh implements Translations$deviceError$en {
 	@override String get other => '出错了，请重试。';
 	@override String get noBlock => '这个设计版本没有签名的参数，可能是在生成密钥之前存的。请回到“设计”，另存为新版本。';
 	@override String get unstable => '耳机的保护停掉了降噪：这个设计在这里不稳定。请减小反馈增益，或缩小反馈频段。';
+	@override String get soundLost => '声卡断开了。请接好再重测。';
+	@override String get earDenied => '没有麦克风权限，录不到人工耳。请在系统设置里允许 OpenANC Designer 使用麦克风。';
+	@override String get earSilent => '人工耳麦克风没有声音。请检查接线、供电和声卡的输入。';
+	@override String get earOverload => '人工耳麦克风过载了。请调小声卡的输入增益，再重测。之前测的“开放耳”和“被动隔音”也要重测。';
+	@override String get earWeak => '外部噪声不够响，被环境声盖住了一部分。请调大音箱，再重测。之前测的“开放耳”和“被动隔音”也要重测。';
 }
 
 // Path: advice
@@ -597,6 +618,73 @@ class _Translations$learn$zh implements Translations$learn$en {
 	@override String failed({required Object path}) => '打不开：${path}';
 }
 
+// Path: openEar
+class _Translations$openEar$zh implements Translations$openEar$en {
+	_Translations$openEar$zh._(this._root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => '测量开放耳';
+	@override String get hint => '把耳机从人工耳上取下来。不要动人工耳和音箱，音量也不要改。';
+	@override String get quiet => '环境声';
+	@override String quietHint({required Object seconds}) => '不放声音，录 ${seconds} 秒 · 保持安静';
+	@override String get noise => '开放耳';
+	@override String noiseHint({required Object seconds}) => '外部音箱放噪声，${seconds} 秒';
+}
+
+// Path: sound
+class _Translations$sound$zh implements Translations$sound$en {
+	_Translations$sound$zh._(this._root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => '设置声卡';
+	@override String get meter => '对着人工耳说话，这里会跳动';
+	@override String level({required Object db}) => '${db} dBFS';
+	@override String get tryOut => '放噪声试听';
+	@override String get calibrate => '校准';
+	@override String get calibrateTitle => '校准（可以不做）';
+	@override String get calibrateHint => '把声校准器（1 kHz）套在人工耳麦克风上，再点“校准”。不校准也能设计通透，只是图上看不到声压级。';
+	@override String calibrated({required Object day}) => '已校准 · ${day}';
+	@override String get noTone => '没有听到 1 kHz 的校准音。请检查声校准器有没有打开、套好。';
+	@override String get keep => '设好以后，不要再动声卡增益、音箱音量和音箱位置。动过，就要重测“开放耳”和“被动隔音”。';
+	@override String input({required Object number}) => '输入 ${number}';
+}
+
+// Path: importDialog
+class _Translations$importDialog$zh implements Translations$importDialog$en {
+	_Translations$importDialog$zh._(this._root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => '导入测量文件';
+	@override String get hint => '可以导入频率响应（CSV、TXT、FRD）和双声道录音（WAV）。原文件不会改动，工程里会留一份副本。';
+	@override String get file => '文件';
+	@override String get content => '内容';
+	@override String get use => '用作';
+	@override String get check => '检查';
+	@override String get complex => '实部、虚部';
+	@override String get polar => '幅度（dB）、相位';
+	@override String get level => '幅度（dB）';
+	@override String recording({required Object rate, required Object seconds}) => '录音 · ${rate} kHz · ${seconds} 秒';
+	@override String coherence({required Object value}) => '相干性 ${value}';
+	@override String get replaces => '会替换现有的测量';
+	@override String get noPhase => '没有相位，不能用';
+	@override String range({required Object from, required Object to, required Object covers}) => '要从 ${from} 到 ${to}，这个文件只有 ${covers}';
+	@override String get unreadable => '读不出频率和数值';
+	@override String get backwards => '相位方向反了，不能用';
+	@override String get twice => '和另一个文件重复';
+	@override String get pairs => '次级通路和主通路要有相位，并且来自同一次佩戴。录音的左、右声道：主通路是外侧、内侧麦克风；次级通路是喇叭信号、内侧麦克风。';
+	@override String get delay => '次级通路要从芯片播放反噪声的位置测起，包含芯片的处理延迟。只测喇叭得到的数据，设计出来不准，还可能啸叫。';
+	@override String get add => '添加文件';
+	@override String start({required Object count}) => '导入 ${count} 个文件';
+	@override String failed({required Object file}) => '没能导入：${file}';
+	@override String get types => '测量文件';
+}
+
 /// The flat map containing all translations for locale <zh>.
 /// Only for edge cases! For simple maps, use the map function of this library.
 ///
@@ -626,14 +714,9 @@ extension on TranslationsZh {
 			'device.notLoaded' => '参数未加载',
 			'device.loadedDetail' => ({required Object design, required Object level}) => '设计版本 ${design} · 签名：开发密钥 · 档位 ${level}',
 			'measure.settings' => '测量设置',
-			'measure.ear' => '人工耳',
-			'measure.soundCard' => '声卡',
-			'measure.calibration' => '人工耳麦克风校准',
+			'measure.calibration' => '校准',
 			'measure.none' => '未接入',
-			'measure.source' => '耳机麦克风数据来源',
 			'measure.sourceChannel' => 'OHACP 调试通道',
-			'measure.sourceVendor' => '芯片厂商 USB',
-			'measure.sourceFile' => '导入文件',
 			'measure.stimulus' => '激励',
 			'measure.sweep' => ({required Object repeats}) => '对数扫频 20 Hz–20 kHz · ${repeats} 次平均',
 			'measure.items' => '测量项',
@@ -666,6 +749,18 @@ extension on TranslationsZh {
 			'measure.start' => ({required Object number}) => '开始测量佩戴 ${number}',
 			'measure.empty' => '还没有测量',
 			'measure.damaged' => ({required Object file}) => '文件读不出来：${file}',
+			'measure.earphoneMics' => '耳机麦克风',
+			'measure.earMic' => '人工耳麦克风',
+			'measure.input' => ({required Object name, required Object number}) => '${name} · 输入 ${number}',
+			'measure.speaker' => '外部音箱',
+			'measure.standardOutput' => '系统默认输出',
+			'measure.calibrated' => ({required Object db, required Object day}) => '${db} dB · ${day} ✓',
+			'measure.setUp' => '设置声卡',
+			'measure.importFiles' => '导入文件',
+			'measure.openStart' => '测量开放耳',
+			'measure.earLevel' => ({required Object unit}) => '耳膜处的声级（${unit}）',
+			'measure.openCurve' => '开放耳（不戴耳机）',
+			'measure.isolation' => '两条线的差，就是耳机不开降噪时挡住的声音，也是通透要补回的声音。',
 			'design.feedforward' => '前馈',
 			'design.feedback' => '反馈',
 			'design.music' => '音乐补偿',
@@ -779,6 +874,11 @@ extension on TranslationsZh {
 			'verify.quiet' => '无啸叫',
 			'verify.howled' => '有啸叫，不通过',
 			'verify.colon' => '：',
+			'verify.atInner' => '内侧麦克风处',
+			'verify.atEar' => '耳膜处',
+			'verify.atEarHint' => '人工耳的耳膜处，相对 ANC 关',
+			'verify.earMean' => '耳膜处平均',
+			'verify.criteriaEar' => '都按内侧麦克风判断。耳膜处的数值供参考。',
 			'check.title' => ({required Object number}) => '实测佩戴 ${number}',
 			'check.load' => '装入参数',
 			'check.loadHint' => ({required Object design, required Object level}) => '设计版本 ${design} · 档位 ${level}',
@@ -875,6 +975,7 @@ extension on TranslationsZh {
 			'run.begin' => '开始',
 			'run.stop' => '停止',
 			'run.close' => '完成',
+			'run.passiveBeside' => '人工耳同时录音',
 			'bandDialog.feedforward' => '前馈频段',
 			'bandDialog.feedback' => '反馈频段',
 			'bandDialog.transparency' => '通透频段',
@@ -911,6 +1012,11 @@ extension on TranslationsZh {
 			'deviceError.other' => '出错了，请重试。',
 			'deviceError.noBlock' => '这个设计版本没有签名的参数，可能是在生成密钥之前存的。请回到“设计”，另存为新版本。',
 			'deviceError.unstable' => '耳机的保护停掉了降噪：这个设计在这里不稳定。请减小反馈增益，或缩小反馈频段。',
+			'deviceError.soundLost' => '声卡断开了。请接好再重测。',
+			'deviceError.earDenied' => '没有麦克风权限，录不到人工耳。请在系统设置里允许 OpenANC Designer 使用麦克风。',
+			'deviceError.earSilent' => '人工耳麦克风没有声音。请检查接线、供电和声卡的输入。',
+			'deviceError.earOverload' => '人工耳麦克风过载了。请调小声卡的输入增益，再重测。之前测的“开放耳”和“被动隔音”也要重测。',
+			'deviceError.earWeak' => '外部噪声不够响，被环境声盖住了一部分。请调大音箱，再重测。之前测的“开放耳”和“被动隔音”也要重测。',
 			'advice.badge' => '建议',
 			'advice.all' => ({required Object count}) => '全部 ${count} 条',
 			'advice.title' => '建议',
@@ -962,6 +1068,46 @@ extension on TranslationsZh {
 			'learn.example' => '示例工程',
 			'learn.exampleHint' => '合成的耳机，数据都是算出来的。不用真耳机，就能把四步练一遍。',
 			'learn.failed' => ({required Object path}) => '打不开：${path}',
+			'openEar.title' => '测量开放耳',
+			'openEar.hint' => '把耳机从人工耳上取下来。不要动人工耳和音箱，音量也不要改。',
+			'openEar.quiet' => '环境声',
+			'openEar.quietHint' => ({required Object seconds}) => '不放声音，录 ${seconds} 秒 · 保持安静',
+			'openEar.noise' => '开放耳',
+			'openEar.noiseHint' => ({required Object seconds}) => '外部音箱放噪声，${seconds} 秒',
+			'sound.title' => '设置声卡',
+			'sound.meter' => '对着人工耳说话，这里会跳动',
+			'sound.level' => ({required Object db}) => '${db} dBFS',
+			'sound.tryOut' => '放噪声试听',
+			'sound.calibrate' => '校准',
+			'sound.calibrateTitle' => '校准（可以不做）',
+			'sound.calibrateHint' => '把声校准器（1 kHz）套在人工耳麦克风上，再点“校准”。不校准也能设计通透，只是图上看不到声压级。',
+			'sound.calibrated' => ({required Object day}) => '已校准 · ${day}',
+			'sound.noTone' => '没有听到 1 kHz 的校准音。请检查声校准器有没有打开、套好。',
+			'sound.keep' => '设好以后，不要再动声卡增益、音箱音量和音箱位置。动过，就要重测“开放耳”和“被动隔音”。',
+			'sound.input' => ({required Object number}) => '输入 ${number}',
+			'importDialog.title' => '导入测量文件',
+			'importDialog.hint' => '可以导入频率响应（CSV、TXT、FRD）和双声道录音（WAV）。原文件不会改动，工程里会留一份副本。',
+			'importDialog.file' => '文件',
+			'importDialog.content' => '内容',
+			'importDialog.use' => '用作',
+			'importDialog.check' => '检查',
+			'importDialog.complex' => '实部、虚部',
+			'importDialog.polar' => '幅度（dB）、相位',
+			'importDialog.level' => '幅度（dB）',
+			'importDialog.recording' => ({required Object rate, required Object seconds}) => '录音 · ${rate} kHz · ${seconds} 秒',
+			'importDialog.coherence' => ({required Object value}) => '相干性 ${value}',
+			'importDialog.replaces' => '会替换现有的测量',
+			'importDialog.noPhase' => '没有相位，不能用',
+			'importDialog.range' => ({required Object from, required Object to, required Object covers}) => '要从 ${from} 到 ${to}，这个文件只有 ${covers}',
+			'importDialog.unreadable' => '读不出频率和数值',
+			'importDialog.backwards' => '相位方向反了，不能用',
+			'importDialog.twice' => '和另一个文件重复',
+			'importDialog.pairs' => '次级通路和主通路要有相位，并且来自同一次佩戴。录音的左、右声道：主通路是外侧、内侧麦克风；次级通路是喇叭信号、内侧麦克风。',
+			'importDialog.delay' => '次级通路要从芯片播放反噪声的位置测起，包含芯片的处理延迟。只测喇叭得到的数据，设计出来不准，还可能啸叫。',
+			'importDialog.add' => '添加文件',
+			'importDialog.start' => ({required Object count}) => '导入 ${count} 个文件',
+			'importDialog.failed' => ({required Object file}) => '没能导入：${file}',
+			'importDialog.types' => '测量文件',
 			_ => null,
 		};
 	}

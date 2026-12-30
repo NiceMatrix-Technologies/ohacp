@@ -128,7 +128,8 @@ class Project extends ChangeNotifier {
     _putAside([
       for (final path in paths) ...[
         p.join('measurements', path.file(fitting)),
-        p.join('recordings', p.setExtension(path.file(fitting), '.wav')),
+        for (final end in const ['.wav', '-quiet.wav'])
+          p.join('recordings', '${p.withoutExtension(path.file(fitting))}$end'),
       ],
     ]);
     if (paths.contains(Path.secondary) && keptLeaks.contains(fitting)) _keep({...keptLeaks}..remove(fitting));

@@ -6,10 +6,11 @@ add_library(oad_core STATIC
   core/src/oad_grid.c core/src/oad_tf.c core/src/oad_cascade.c core/src/oad_fit.c core/src/oad_prob.c
   core/src/oad_loop.c core/src/oad_quant.c core/src/oad_design.c core/src/oad_transparency.c
   core/src/oad_cap.c core/src/oad_chol.c core/src/oad_params.c core/src/oad_sha256.c
-  core/src/oad_os.c core/src/oad_wav.c core/src/oad_path.c core/src/oad_howl.c core/src/oad_ini.c core/src/oad_project.c
+  core/src/oad_os.c core/src/oad_wav.c core/src/oad_path.c core/src/oad_howl.c core/src/oad_spectrum.c core/src/oad_ear.c
+  core/src/oad_table.c core/src/oad_import.c core/src/oad_ini.c core/src/oad_project.c
   core/src/oad_project_keys.c
   core/src/oad_measure.c core/src/oad_run.c core/src/oad_export.c core/src/oad_report.c core/src/oad_key.c
-  core/src/oad_json.c core/src/oad_app.c)
+  core/src/oad_json.c core/src/oad_app.c core/src/oad_app_files.c)
 target_include_directories(oad_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/core/include)
 target_link_libraries(oad_core PUBLIC ohacp_dsp PRIVATE ohacp_proto)
 if(NOT WIN32)
@@ -18,17 +19,26 @@ endif()
 ohacp_apply_flags(oad_core)
 target_compile_options(oad_core PRIVATE -O2) # the fit is slow in debug builds with sanitizers
 
+# Sound cards, for the desktop app only.
+find_package(Threads)
+add_library(oad_sound STATIC sound/oad_sound.c sound/oad_sound_ear.c sound/oad_sound_speaker.c sound/oad_miniaudio.c)
+target_include_directories(oad_sound PUBLIC sound PRIVATE core/src)
+target_include_directories(oad_sound SYSTEM PRIVATE ${PROJECT_SOURCE_DIR}/third_party/miniaudio)
+target_link_libraries(oad_sound PUBLIC oad_core PRIVATE ${CMAKE_DL_LIBS} Threads::Threads)
+ohacp_apply_flags(oad_sound)
+set_source_files_properties(sound/oad_miniaudio.c PROPERTIES COMPILE_OPTIONS "-w;-Wno-error;-fno-sanitize=all")
+
 add_executable(openanc-designer cli/oad_main.c)
 target_link_libraries(openanc-designer PRIVATE oad_core)
 ohacp_apply_flags(openanc-designer)
 
 if(OHACP_BUILD_TESTS)
-  add_library(oad_test_plant STATIC core/tests/plant.c core/tests/loop.c)
+  add_library(oad_test_plant STATIC core/tests/plant.c core/tests/loop.c core/tests/write_wav.c)
   target_include_directories(oad_test_plant PUBLIC core/tests)
   target_link_libraries(oad_test_plant PUBLIC oad_core ohacp_test_support)
   ohacp_apply_flags(oad_test_plant)
   target_compile_options(oad_test_plant PRIVATE -O2)
-  foreach(t fit design files howl)
+  foreach(t fit design files howl ear import)
     add_executable(oad_test_${t} core/tests/test_${t}.c)
     target_link_libraries(oad_test_${t} PRIVATE oad_test_plant)
     ohacp_apply_flags(oad_test_${t})
@@ -37,6 +47,11 @@ if(OHACP_BUILD_TESTS)
 
   # The command line designs a project of the synthetic earphone; the header it exports is compiled
   # into a test that runs it in the real engine.
+  add_executable(oad_test_sound sound/test_sound.c)
+  target_link_libraries(oad_test_sound PRIVATE oad_sound ohacp_test_support)
+  ohacp_apply_flags(oad_test_sound)
+  add_test(NAME tools_openanc_designer_sound COMMAND oad_test_sound)
+
   add_executable(oad_make_project core/tests/make_project.c)
   target_link_libraries(oad_make_project PRIVATE oad_test_plant)
   ohacp_apply_flags(oad_make_project)

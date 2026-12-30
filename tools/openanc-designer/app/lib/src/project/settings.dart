@@ -10,6 +10,7 @@ class ProjectSettings {
       chip = j['chip'] as String,
       mics = j['mics'] as String,
       rateHz = _number(j['rate_hz']),
+      grid = _band(j['grid_hz']),
       ffSections = _number(j['ff_sections']).round(),
       ffBand = _band(j['ff_band_hz']),
       fbSections = _number(j['fb_sections']).round(),
@@ -37,6 +38,9 @@ class ProjectSettings {
   final double rateHz;
   final int ffSections, fbSections, musicSections, transparencySections;
   final (double, double) ffBand, fbBand, transparencyBand;
+
+  /// What every measurement has to cover, Hz.
+  final (double, double) grid;
   final double phaseMargin, gainMargin, outsideGainDb, outLimitDbfs;
   final double passReductionDb, passBoostDb, passNoiseDba;
   final List<Level> levels;

@@ -1,17 +1,19 @@
 // SPDX-FileCopyrightText: 2026 NiceMatrix Technologies Inc. and the OHACP contributors
 // SPDX-License-Identifier: Apache-2.0
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:openanc_designer/src/device/check_run.dart';
 import 'package:openanc_designer/src/device/device.dart';
 import 'package:openanc_designer/src/device/fitting_run.dart';
-import 'package:openanc_designer/src/device/noise_player.dart';
 import 'package:openanc_designer/src/device/protection_run.dart';
 import 'package:openanc_designer/src/device/stage_run.dart';
 import 'package:openanc_designer/src/project/project.dart';
+import 'package:openanc_designer/src/project/response.dart';
 import 'package:openanc_designer/src/project/verification.dart';
+import 'package:openanc_designer/src/sound/ear_microphone.dart';
+import 'package:openanc_designer/src/sound/noise_player.dart';
+import 'package:openanc_designer/src/sound/sound_setup.dart';
 
 import 'support.dart';
 
@@ -25,7 +27,10 @@ class _Silence extends _Loudspeaker {
 
 /// The loudspeaker beside the simulated earphone.
 class _Loudspeaker extends NoisePlayer {
-  _Loudspeaker(this.device);
+  _Loudspeaker(this.device, [FakeSound? room]) : room = room ?? FakeSound(), super(FakeSound());
+
+  /// Where the ear simulator is.
+  final FakeSound room;
 
   final Device device;
   int started = 0, stopped = 0;
@@ -33,16 +38,21 @@ class _Loudspeaker extends NoisePlayer {
   void say(String line) => device.run('console', values: {'line': line}).ignore();
 
   @override
-  Future<void> start() async {
+  void start() {
     started++;
+    room.playing = true;
     say('noise 4000');
   }
 
   @override
   void stop() {
     stopped++;
+    room.playing = false;
     say('noise 0');
   }
+
+  @override
+  void check() {}
 }
 
 /// The link to the helper: with one that plays a script, and with the real one on a simulated earphone when
@@ -167,6 +177,42 @@ void main() {
   );
 
   test(
+    'the ear simulator hears a fitting too, and may be repeated alone',
+    () async {
+      File('${folder.path}/project.ini').writeAsStringSync('name = A\nrate_hz = 48000\n');
+      final project = Project(folder.path), device = Device(helper: real!.split('|')), room = FakeSound();
+      final noise = _Loudspeaker(device, room);
+      await project.open();
+      await device.connect(folder.path);
+      final ear = EarMicrophone(room, const EarInput('ea', 'USB Audio', 0), null);
+      final run = FittingRun(project, device, 1, noise: noise, ear: ear);
+      await run.start();
+      expect((run.failure, run.detail), (null, ''));
+      expect(project.measurements[Path.passive]![1]!.unit, LevelUnit.fullScale);
+      expect(noise.started, 1); // at the same time
+      run.dispose();
+
+      // Unplugged: the paths of the earphone are kept, the rest is measured when it is back.
+      room.unplugged = true;
+      final alone = FittingRun(project, device, 2, noise: noise, ear: ear);
+      await alone.start();
+      expect((alone.failure, alone.states[Path.primary]), ('sound_lost', StageState.done));
+      expect(project.measurements[Path.passive]!.keys, [1]);
+      final before = File(project.path('measurements', 'R2.csv')).readAsStringSync();
+      room.unplugged = false;
+      await alone.start();
+      expect((alone.failure, alone.detail, alone.finished), (null, '', true));
+      expect(project.measurements[Path.passive]!.keys, [1, 2]);
+      expect(File(project.path('measurements', 'R2.csv')).readAsStringSync(), before);
+      expect(room.listening, isFalse);
+      alone.dispose();
+      await device.disconnect();
+    },
+    skip: real == null ? 'OAD_TEST_DEVICE is not set: run tool/test.sh' : null,
+    timeout: const Timeout(Duration(minutes: 10)),
+  );
+
+  test(
     'a design in the simulated earphone: checked, and stopped when a hand covers it',
     () async {
       final made = makeProject();
@@ -177,7 +223,7 @@ void main() {
       await project.open();
       expect((await project.save(), project.missing(1)), (1, 9));
       await device.connect(made.path);
-      final noise = _Loudspeaker(device);
+      final noise = _Loudspeaker(device), room = FakeSound();
 
       final check = CheckRun(project, device, 1, 1, noise: noise);
       await check.start();
@@ -187,11 +233,29 @@ void main() {
       expect(measured.meanDb, lessThan(-5));
       expect(measured.noiseDba, isNotNull);
 
+      expect(measured.ear, isNull);
+
+      // With the ear simulator: here the noise stays as it is, whatever the earphone does.
+      final both = CheckRun(
+        project,
+        device,
+        1,
+        3,
+        noise: _Loudspeaker(device, room),
+        ear: EarMicrophone(room, const EarInput('ea', 'USB Audio', 0), null),
+      );
+      await both.start();
+      expect((both.failure, both.detail), (null, ''));
+      final heard = project.checks(1, checkedLevel).last;
+      expect(heard.fitting, 3);
+      expect(heard.ear!.meanDb.abs(), lessThan(0.1));
+      expect(heard.ear!.curve.first.$1, 50);
+
       // Nobody turned the loudspeaker up: nothing of it is kept.
       final weak = CheckRun(project, device, 1, 2, noise: _Silence(device));
       await weak.start();
       expect(weak.failure, 'noise_weak');
-      expect(project.checks(1, checkedLevel).length, 1);
+      expect(project.checks(1, checkedLevel).length, 2);
       expect(weak.states[CheckStage.load], StageState.waiting);
 
       final cupped = ProtectionRun(project, device, 1, ProtectionTest.cupped);
@@ -212,12 +276,11 @@ void main() {
       expect(device.loaded, isNull);
     },
     skip: real == null ? 'OAD_TEST_DEVICE is not set: run tool/test.sh' : null,
-    timeout: const Timeout(Duration(minutes: 4)),
+    timeout: const Timeout(Duration(minutes: 10)),
   );
 
   test('the noise is pink, and does not clip', () {
-    final wav = NoisePlayer.pinkNoise(4), n = (wav.length - 44) ~/ 2;
-    final x = [for (var i = 24000; i < n; i++) wav.buffer.asByteData().getInt16(44 + 2 * i, Endian.little) / 32768];
+    final x = [for (final v in NoisePlayer.pinkNoise(4).skip(24000)) v / 32768];
     expect(x.map((v) => v.abs()).reduce((a, b) => a > b ? a : b), lessThan(0.95));
     // Power of the differences over a distance: white noise keeps it, pink noise falls by about 3 dB per octave.
     double level(int octave) {

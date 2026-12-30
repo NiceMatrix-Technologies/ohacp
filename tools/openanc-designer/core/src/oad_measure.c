@@ -44,6 +44,21 @@ static int take(const char *dir, oad_project_t *p, const char *name, oad_frd_t *
     return 0;
 }
 
+/* What the levels of an ear measurement are relative to: "Pa" or "FS" from the line "# unit ..." at the top
+ * (oad_ear.c), "" for files of other software. */
+static void unit(const char *dir, const char *name, char out[8])
+{
+    char path[OAD_PATH_MAX], line[32] = "";
+    FILE *fp = file_path(path, dir, name) == 0 ? oad_fopen(path, "r") : NULL;
+    out[0] = '\0';
+    if (fp != NULL) {
+        if (fgets(line, sizeof line, fp) == NULL || sscanf(line, "# unit %7s", out) != 1) {
+            out[0] = '\0';
+        }
+        fclose(fp);
+    }
+}
+
 /* Fittings are numbered from 1 without gaps, R and S in pairs: a file left out by mistake must not
  * go unnoticed. */
 static int count_fittings(const char *dir, oad_project_t *p, char err[OAD_ERR_MAX])
@@ -83,7 +98,7 @@ int oad_project_measurements(const char *dir, oad_project_t *p, char err[OAD_ERR
 {
     static oad_frd_t open_ear, worn;
     oad_sha256_t all;
-    char name[16];
+    char name[16], open_unit[8], worn_unit[8];
     uint32_t k, i;
     p->files = 0;
     if (count_fittings(dir, p, err) != 0) {
@@ -103,9 +118,16 @@ int oad_project_measurements(const char *dir, oad_project_t *p, char err[OAD_ERR
         if (take(dir, p, "O.csv", &open_ear, err) != 0) {
             return -1;
         }
+        unit(dir, "O.csv", open_unit);
         for (k = 0; k < p->fittings; k++) {
             (void)snprintf(name, sizeof name, "P%u.csv", (unsigned)k + 1u);
             if (take(dir, p, name, &worn, err) != 0) {
+                return -1;
+            }
+            unit(dir, name, worn_unit);
+            if (strcmp(open_unit, worn_unit) != 0) {
+                (void)snprintf(err, OAD_ERR_MAX, "O.csv and %s cannot be compared: only one of them was calibrated, or "
+                               "they come from different software", name);
                 return -1;
             }
             for (i = 0; i < p->grid.n; i++) {

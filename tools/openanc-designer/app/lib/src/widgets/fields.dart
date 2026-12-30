@@ -184,29 +184,40 @@ class _NumberEntryState extends State<NumberEntry> {
   );
 }
 
+/// A list to choose from. [label] is above it; without one it is as small as a table cell.
 class Choice<T> extends StatelessWidget {
-  const Choice({super.key, required this.label, required this.options, required this.value, required this.onSelected});
+  const Choice({super.key, this.label, required this.options, required this.value, required this.onSelected});
 
-  final String label;
+  final String? label;
   final Map<T, String> options;
   final T value;
-  final ValueChanged<T> onSelected;
+  final ValueChanged<T>? onSelected;
 
   @override
-  Widget build(BuildContext context) => Labelled(
-    label,
-    InputDecorator(
-      decoration: _decoration().copyWith(contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8)),
+  Widget build(BuildContext context) {
+    final small = label == null;
+    final box = InputDecorator(
+      decoration: _decoration().copyWith(
+        contentPadding: EdgeInsets.symmetric(horizontal: small ? 7 : 10, vertical: small ? 3 : 8),
+      ),
       child: DropdownButtonHideUnderline(
         child: DropdownButton<T>(
           isDense: true,
           isExpanded: true,
           value: value,
-          style: DefaultTextStyle.of(context).style.merge(Styles.body),
-          items: [for (final e in options.entries) DropdownMenuItem(value: e.key, child: Text(e.value))],
-          onChanged: (v) => v == null ? null : onSelected(v),
+          iconSize: small ? 18 : 24,
+          style: DefaultTextStyle.of(context).style.merge(small ? Styles.body.copyWith(fontSize: 12) : Styles.body),
+          items: [
+            for (final e in options.entries)
+              DropdownMenuItem(
+                value: e.key,
+                child: Text(e.value, overflow: TextOverflow.ellipsis),
+              ),
+          ],
+          onChanged: onSelected == null ? null : (v) => v is T ? onSelected!(v) : null,
         ),
       ),
-    ),
-  );
+    );
+    return small ? box : Labelled(label!, box);
+  }
 }

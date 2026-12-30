@@ -7,31 +7,12 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "oad_app_json.h"
 #include "oad_io.h"
-#include "oad_json.h"
-
-static char *failed(const char *stage, const char *detail)
-{
-    oad_json_t j = {0};
-    oad_json_open(&j, NULL, '{');
-    oad_json_word(&j, "ok", "false");
-    oad_json_str(&j, "stage", stage);
-    oad_json_str(&j, "detail", detail);
-    oad_json_close(&j, '}');
-    return oad_json_done(&j);
-}
 
 void oad_app_free(char *json)
 {
     free(json);
-}
-
-static void pair(oad_json_t *j, const char *key, double lo, double hi)
-{
-    double v[2];
-    v[0] = lo;
-    v[1] = hi;
-    oad_json_nums(j, key, v, 2u);
 }
 
 char *oad_app_project(const char *dir)
@@ -43,10 +24,10 @@ char *oad_app_project(const char *dir)
     uint32_t i;
     int has_key;
     if (oad_project_load(dir, &p, err) != 0) {
-        return failed("project", err);
+        return oad_app_failed("project", err);
     }
     if ((has_key = oad_key_load(dir, key, err)) < 0) {
-        return failed("key", err);
+        return oad_app_failed("key", err);
     }
     memset(key, 0, sizeof key);
     oad_json_open(&j, NULL, '{');
@@ -57,14 +38,14 @@ char *oad_app_project(const char *dir)
     oad_json_str(&j, "chip", p.chip);
     oad_json_str(&j, "mics", p.mics);
     oad_json_num(&j, "rate_hz", p.grid.rate_hz);
-    pair(&j, "grid_hz", p.grid.f[0], p.grid.f[p.grid.n - 1u]);
+    oad_app_pair(&j, "grid_hz", p.grid.f[0], p.grid.f[p.grid.n - 1u]);
     oad_json_num(&j, "ff_sections", p.opts.ff_sections);
-    pair(&j, "ff_band_hz", p.opts.ff_lo, p.opts.ff_hi);
+    oad_app_pair(&j, "ff_band_hz", p.opts.ff_lo, p.opts.ff_hi);
     oad_json_num(&j, "fb_sections", p.opts.fb_sections);
-    pair(&j, "fb_band_hz", p.opts.fb_lo, p.opts.fb_hi);
+    oad_app_pair(&j, "fb_band_hz", p.opts.fb_lo, p.opts.fb_hi);
     oad_json_num(&j, "music_sections", p.opts.mus_sections);
     oad_json_num(&j, "transparency_sections", p.tr_sections);
-    pair(&j, "transparency_band_hz", p.tr_lo, p.tr_hi);
+    oad_app_pair(&j, "transparency_band_hz", p.tr_lo, p.tr_hi);
     oad_json_num(&j, "phase_margin_deg", p.opts.pm_min_deg);
     oad_json_num(&j, "gain_margin_db", p.opts.gm_min_db);
     oad_json_num(&j, "outside_gain_db", p.opts.outside_db);
@@ -193,16 +174,16 @@ char *oad_app_design(const char *dir, int save)
     uint32_t i;
     int n = 0;
     if (oad_project_load(dir, &p, err) != 0) {
-        return failed("project", err);
+        return oad_app_failed("project", err);
     }
     if (oad_project_measurements(dir, &p, err) != 0) {
-        return failed("measurements", err);
+        return oad_app_failed("measurements", err);
     }
     if (oad_run(&p, &r, err) != 0) {
-        return failed("design", err);
+        return oad_app_failed("design", err);
     }
     if (save && (n = oad_export(dir, &p, &r, err)) < 0) {
-        return failed("export", err);
+        return oad_app_failed("export", err);
     }
     oad_mean_path(p.r, p.fittings, &rm);
     oad_mean_path(p.s, p.fittings, &sm);
@@ -235,43 +216,12 @@ char *oad_app_design(const char *dir, int save)
     return oad_json_done(&j);
 }
 
-char *oad_app_path(const char *wav, const char *csv)
-{
-    oad_json_t j = {0};
-    char err[OAD_ERR_MAX];
-    double low;
-    if (oad_path_from_wav(wav, csv, &low, err) != 0) {
-        return failed("path", err);
-    }
-    oad_json_open(&j, NULL, '{');
-    oad_json_word(&j, "ok", "true");
-    oad_json_num(&j, "coherence", low);
-    oad_json_close(&j, '}');
-    return oad_json_done(&j);
-}
-
-char *oad_app_howl(const char *wav)
-{
-    oad_json_t j = {0};
-    oad_howl_t h;
-    char err[OAD_ERR_MAX];
-    if (oad_howl_from_wav(wav, &h, err) != 0) {
-        return failed("howl", err);
-    }
-    oad_json_open(&j, NULL, '{');
-    oad_json_word(&j, "ok", "true");
-    oad_json_num(&j, "longest_ms", h.longest_ms);
-    oad_json_num(&j, "falls_ms", h.falls_ms);
-    oad_json_close(&j, '}');
-    return oad_json_done(&j);
-}
-
 char *oad_app_key(const char *dir)
 {
     oad_json_t j = {0};
     char err[OAD_ERR_MAX];
     if (oad_key_create(dir, err) != 0) {
-        return failed("key", err);
+        return oad_app_failed("key", err);
     }
     oad_json_open(&j, NULL, '{');
     oad_json_word(&j, "ok", "true");

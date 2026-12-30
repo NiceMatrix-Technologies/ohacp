@@ -56,15 +56,18 @@ class RunDialog extends StatelessWidget {
 
 /// The line of one step of a [StageRun].
 class RunLine<S> extends StatelessWidget {
-  const RunLine(this.run, this.stage, this.name, {super.key, required this.hint});
+  const RunLine(this.run, this.stage, this.name, {super.key, required this.hint, this.beside = false});
 
   final StageRun<S> run;
   final S stage;
   final String name, hint;
 
+  /// It goes on beside another stage, which shows the progress.
+  final bool beside;
+
   @override
   Widget build(BuildContext context) {
-    final t = context.t, state = run.states[stage]!, running = state == StageState.running;
+    final t = context.t, state = run.states[stage]!, running = state == StageState.running && !beside;
     final rest = run.secondsLeft == null ? t.run.copying : t.run.left(seconds: run.secondsLeft!);
     return StageLine(
       switch (state) {

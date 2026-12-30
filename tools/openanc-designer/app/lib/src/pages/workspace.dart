@@ -8,6 +8,7 @@ import '../advice/advisor.dart';
 import '../device/device.dart';
 import '../format.dart';
 import '../project/project.dart';
+import '../sound/sound_setup.dart';
 import '../theme.dart';
 import 'advice_strip.dart';
 import 'design_page.dart';
@@ -25,12 +26,14 @@ class Workspace extends StatefulWidget {
     super.key,
     required this.project,
     required this.device,
+    required this.sound,
     this.first = WorkStep.measure,
     this.trials = true,
   });
 
   final Project project;
   final Device device;
+  final SoundSetup sound;
   final WorkStep first;
 
   /// Whether changes are tried out for suggestions.
@@ -63,7 +66,7 @@ class _WorkspaceState extends State<Workspace> {
   void _do(Advice advice) {
     switch (advice) {
       case LeakAdvice(:final fitting):
-        MeasureDialog.show(context, widget.project, widget.device, fitting);
+        MeasureDialog.show(context, widget.project, widget.device, widget.sound, fitting);
       case TrialAdvice(:final change):
         widget.project.change(change.values);
       case HowlAdvice(:final change):
@@ -80,7 +83,7 @@ class _WorkspaceState extends State<Workspace> {
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-    listenable: Listenable.merge([widget.project, widget.device, advisor]),
+    listenable: Listenable.merge([widget.project, widget.device, widget.sound, advisor]),
     builder: (context, _) => Scaffold(
       body: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -89,14 +92,19 @@ class _WorkspaceState extends State<Workspace> {
           Expanded(
             child: switch (step) {
               WorkStep.model => ModelPage(widget.project, onNext: () => _go(WorkStep.measure)),
-              WorkStep.measure => MeasurePage(widget.project, widget.device),
+              WorkStep.measure => MeasurePage(widget.project, widget.device, widget.sound),
               WorkStep.design => DesignPage(
                 widget.project,
                 onNext: () => _go(WorkStep.verify),
                 onMeasure: () => _go(WorkStep.measure),
                 banner: _advice(advisor.design),
               ),
-              WorkStep.verify => VerifyPage(widget.project, widget.device, banner: _advice(advisor.verify)),
+              WorkStep.verify => VerifyPage(
+                widget.project,
+                widget.device,
+                widget.sound,
+                banner: _advice(advisor.verify),
+              ),
             },
           ),
         ],

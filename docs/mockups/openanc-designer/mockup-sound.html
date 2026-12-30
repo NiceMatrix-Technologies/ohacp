@@ -1,0 +1,210 @@
+<!doctype html>
+<!-- SPDX-FileCopyrightText: 2026 NiceMatrix Technologies Inc. and the OHACP contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Mockup: OpenANC Designer with a sound card (ear simulator microphone and loudspeaker) and with files of
+     other measuring software. Curves: plots.js (illustrative). Render: render.sh -> mockup-sound.png -->
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<title>OpenANC Designer 样稿 · 声卡和导入文件</title>
+<link rel="stylesheet" href="mockup.css">
+<script src="plots.js"></script>
+<script>
+// The window around a page: title bar, steps, heading. <div class="win" data-step="2" data-title="测量">
+const STEPS = { zh: ["型号与硬件", "测量", "设计", "验证与导出"], en: ["Model & hardware", "Measure", "Design", "Verify & export"] };
+window.addEventListener("DOMContentLoaded", () => {
+  for (const w of document.querySelectorAll(".win[data-step]")) {
+    const en = w.dataset.lang === "en", on = +w.dataset.step, body = w.innerHTML;
+    const steps = STEPS[en ? "en" : "zh"].map((s, i) => i + 1 < on ? `<div class="step done"><span class="n">✓</span>${s}</div>`
+      : `<div class="step${i + 1 === on ? " on" : ""}"><span class="n">${i + 1}</span>${s}</div>`).join("");
+    const name = en ? "NM-Buds sample" : "NM-Buds 样机", side = en ? "Left" : "左耳";
+    w.innerHTML = `<div class="titlebar"><i></i><i></i><i></i><b>OpenANC Designer</b>· ${name} · ${side}</div>
+      <span class="demo">${en ? "Mockup, not measured" : "样稿示意数据，非实测"}</span>
+      <div class="frame"><div class="side"><div class="proj">${name}</div>
+      <div class="proj-meta">${en ? "OpenANC engine · 48 kHz<br>Left · debug firmware 1.0.104" : "OpenANC 引擎 · 48 kHz<br>左耳 · 调试固件 1.0.104"}</div>
+      ${steps}<div class="foot">${w.dataset.foot || ""}</div></div>
+      <div class="main"><div class="top"><h1>${w.dataset.title}</h1><div class="dev">${w.dataset.dev || ""}</div></div>${body}</div></div>`;
+    for (const s of w.querySelectorAll(".shade")) w.appendChild(s);
+  }
+});
+</script>
+</head>
+<body>
+
+<!-- ㉑ Measure with a sound card -->
+<div class="cell">
+  <div class="caption">㉑ 测量：接了声卡，“被动隔音”和“开放耳”也能测</div>
+  <div class="win" data-step="2" data-title="测量" data-foot="项目文件夹保存全部原始测量，之后的步骤只读取、不改动。"
+       data-dev='<span class="badge ok">样机已连接</span>经 OHACP 调试通道 · 电量 82%'>
+    <div class="cols">
+      <div class="colm" style="width:330px; flex:none">
+        <div class="card">
+          <div class="card-head"><h2>测量设置</h2><div class="btn secondary small">设置声卡</div></div>
+          <div class="row"><span class="k">耳机麦克风</span><span class="v">OHACP 调试通道</span></div>
+          <div class="row"><span class="k">人工耳麦克风</span><span class="v">USB 声卡 · 输入 1</span></div>
+          <div class="row"><span class="k">外部音箱</span><span class="v">USB 声卡</span></div>
+          <div class="row"><span class="k">校准</span><span class="v">94 dB · 今天 09:12 ✓</span></div>
+          <div class="label">激励</div>
+          <div class="row"><span class="k">对数扫频 20 Hz–20 kHz · 2 次平均</span></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2>测量项</h2><span class="hint">每项 5 次佩戴</span></div>
+          <table>
+            <tr><td>次级通路<div class="hint">喇叭 → 误差麦</div></td><td class="dots">●●●●<span class="d">●</span></td><td><span class="badge line">还差 1 次</span></td></tr>
+            <tr><td>主通路<div class="hint">外部声 → 参考麦、误差麦</div></td><td class="dots">●●●●<span class="d">●</span></td><td><span class="badge line">还差 1 次</span></td></tr>
+            <tr class="sel"><td>被动隔音<div class="hint">外部声 → 耳膜（ANC 关）</div></td><td class="dots">●●●●<span class="d">●</span></td><td><span class="badge line">还差 1 次</span></td></tr>
+            <tr><td>开放耳<div class="hint">不戴耳机，通透的目标</div></td><td class="dots">●</td><td><span class="badge ok">完成</span></td></tr>
+          </table>
+        </div>
+      </div>
+      <div class="colm" style="flex:1">
+        <div class="card" style="flex:1">
+          <div class="card-head"><h2>被动隔音 · 耳膜处的声级（dB SPL）</h2></div>
+          <svg id="ear-levels" width="560" height="430"></svg>
+          <div class="legend"><span><i style="border-color:#2563EB"></i>佩戴 1–4</span>
+            <span><i style="border-color:#94A3B8;border-top-style:dashed"></i>开放耳（不戴耳机）</span></div>
+          <div class="hint">两条线的差，就是耳机不开降噪时挡住的声音，也是通透要补回的声音。</div>
+          <div class="btns" style="margin-top:auto"><div class="btn secondary">导入文件</div><div class="btn primary">开始测量佩戴 5</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ㉒ Sound card -->
+<div class="cell">
+  <div class="caption">㉒ 设置声卡：设一次就行，校准可以不做</div>
+  <div class="win" data-step="2" data-title="测量">
+    <div class="shade"><div class="dialog" style="width:560px">
+      <h2>设置声卡</h2>
+      <div class="field"><span class="label">人工耳麦克风</span>
+        <div class="pair"><div class="input" style="flex:2"><span>USB 声卡</span><span class="u">▾</span></div>
+          <div class="input" style="flex:1"><span>输入 1</span><span class="u">▾</span></div></div></div>
+      <div><div class="bar"><i style="width:46%;background:var(--success)"></i></div>
+        <div class="row" style="margin-top:4px"><span class="hint">对着人工耳说话，这里会跳动</span><span class="hint">−38 dBFS</span></div></div>
+      <div class="field"><span class="label">外部音箱</span>
+        <div class="pair"><div class="input" style="flex:1"><span>USB 声卡</span><span class="u">▾</span></div><div class="btn secondary">放噪声试听</div></div></div>
+      <div class="tip"><div><div class="t">校准（可以不做）</div>
+        <div class="hint">把声校准器（1 kHz）套在人工耳麦克风上，再点“校准”。不校准也能设计通透，只是图上看不到声压级。</div></div>
+        <div class="pair" style="flex:none"><div class="seg" style="width:130px"><span class="on">94 dB</span><span>114 dB</span></div><div class="btn secondary">校准</div></div></div>
+      <div class="check"><span class="y">✓</span> 已校准 · 今天 09:12</div>
+      <div class="warnline">设好以后，不要再动声卡增益、音箱音量和音箱位置。动过，就要重测“开放耳”和“被动隔音”。</div>
+      <div class="btns"><div class="btn secondary">取消</div><div class="btn primary">确定</div></div>
+    </div></div>
+  </div>
+</div>
+
+<!-- ㉓ Measuring -->
+<div class="cell">
+  <div class="caption">㉓ 测量佩戴：人工耳和主通路同时录，不多花时间；开放耳只测一次</div>
+  <div class="win" data-step="2" data-title="测量">
+    <div class="shade" style="gap:28px"><div class="dialog">
+      <h2>测量佩戴 5</h2><p>把耳机重新戴到人工耳上。测完之前不要碰耳机，也不要动线。</p>
+      <div class="stage"><span class="s y">✓</span><span>次级通路<span class="hint">耳机播放扫频，2 次 · 保持安静</span></span></div>
+      <div class="stage"><span class="s r">●</span><span style="flex:1">主通路<span class="hint">外部音箱放噪声 · 剩 9 秒</span><span class="bar" style="display:block;margin-top:6px"><i style="width:40%"></i></span></span></div>
+      <div class="stage"><span class="s r">●</span><span>被动隔音<span class="hint">人工耳同时录音</span></span></div>
+      <div class="btns"><div class="btn secondary">停止</div></div>
+    </div><div class="dialog">
+      <h2>测量开放耳</h2><p>把耳机从人工耳上取下来。不要动人工耳和音箱，音量也不要改。</p>
+      <div class="stage"><span class="s w">○</span><span>环境声<span class="hint">不放声音，录 3 秒 · 保持安静</span></span></div>
+      <div class="stage"><span class="s w">○</span><span>开放耳<span class="hint">外部音箱放噪声，15 秒</span></span></div>
+      <div class="btns"><div class="btn secondary">取消</div><div class="btn primary">开始</div></div>
+    </div></div>
+  </div>
+</div>
+
+<!-- ㉔ Import -->
+<div class="cell">
+  <div class="caption">㉔ 导入文件：其他测量软件或芯片厂商工具导出的数据，不用连样机</div>
+  <div class="win" data-step="2" data-title="测量">
+    <div class="shade"><div class="dialog" style="width:860px">
+      <h2>导入测量文件</h2>
+      <p>可以导入频率响应（CSV、TXT、FRD）和双声道录音（WAV）。原文件不会改动，工程里会留一份副本。</p>
+      <table class="import">
+        <tr><th>文件</th><th>内容</th><th>用作</th><th>佩戴</th><th>检查</th></tr>
+        <tr><td>S1.csv</td><td><span class="pick">实部、虚部 ▾</span></td><td><span class="pick">次级通路 ▾</span></td><td><span class="pick">1 ▾</span></td><td><span class="y">✓</span> 20 Hz–20 kHz</td></tr>
+        <tr><td>noise_fit1.wav</td><td>录音 · 48 kHz · 15 秒</td><td><span class="pick">主通路 ▾</span></td><td><span class="pick">1 ▾</span></td><td><span class="y">✓</span> 相干性 0.97</td></tr>
+        <tr><td>worn_1.txt</td><td><span class="pick">幅度（dB）▾</span></td><td><span class="pick">被动隔音 ▾</span></td><td><span class="pick">1 ▾</span></td><td><span class="w">!</span> 会替换现有的测量</td></tr>
+        <tr class="sel"><td>S2.frd</td><td><span class="pick">幅度（dB）▾</span></td><td><span class="pick">次级通路 ▾</span></td><td><span class="pick">2 ▾</span></td><td><span class="x">✕</span> 没有相位，不能用</td></tr>
+      </table>
+      <div class="hint">次级通路和主通路要有相位，并且来自同一次佩戴。录音的左、右声道：主通路是外侧、内侧麦克风；次级通路是喇叭信号、内侧麦克风。</div>
+      <div class="warnline">次级通路要从芯片播放反噪声的位置测起，包含芯片的处理延迟。只测喇叭得到的数据，设计出来不准，还可能啸叫。</div>
+      <div class="btns"><div class="btn secondary" style="margin-right:auto">添加文件</div><div class="btn secondary">取消</div><div class="btn primary">导入 3 个文件</div></div>
+    </div></div>
+  </div>
+</div>
+
+<!-- ㉕ Verify at the eardrum -->
+<div class="cell">
+  <div class="caption">㉕ 验证：接了人工耳，实测时能同时看到耳膜处的降噪</div>
+  <div class="win" data-step="4" data-title="验证与导出" data-foot="只有调试固件接收参数，而且必须签名。正式固件里的参数只能编译进去。"
+       data-dev='<span class="badge ok">参数已加载</span>设计版本 3 · 签名：开发密钥 · 档位 强'>
+    <div class="cols">
+      <div class="colm" style="flex:1">
+        <div class="card">
+          <div class="card-head"><h2>实测降噪（dB）</h2><div class="seg" style="width:260px"><span>内侧麦克风处</span><span class="on">耳膜处</span></div></div>
+          <div class="card-sub">人工耳的耳膜处，相对 ANC 关</div>
+          <svg id="meas-ear" width="520" height="230"></svg>
+          <div class="legend"><span><i style="border-color:#16A34A;border-top-width:3px"></i>实测平均（浅色带：5 次佩戴）</span></div>
+        </div>
+        <div class="card" style="flex:1">
+          <div class="card-head"><h2>逐次佩戴</h2></div>
+          <table>
+            <tr><th>佩戴</th><th>100 Hz–1 kHz 平均</th><th>耳膜处平均</th><th>最大抬升</th><th>底噪增加</th><th>结果</th></tr>
+            <tr><td>1</td><td class="num">−24.1 dB</td><td class="num">−21.8 dB</td><td class="num">+1.9 dB @ 3.1 kHz</td><td class="num">+1.4 dB(A)</td><td><span class="badge ok">通过</span></td></tr>
+            <tr><td>2</td><td class="num">−23.6 dB</td><td class="num">−21.1 dB</td><td class="num">+2.2 dB @ 3.3 kHz</td><td class="num">+1.5 dB(A)</td><td><span class="badge ok">通过</span></td></tr>
+            <tr><td>3</td><td class="num">−24.4 dB</td><td class="num">−22.0 dB</td><td class="num">+1.8 dB @ 3.0 kHz</td><td class="num">+1.4 dB(A)</td><td><span class="badge ok">通过</span></td></tr>
+          </table>
+          <div class="hint">通过标准：平均降噪 ≥ 15 dB，抬升 ≤ 3 dB，底噪增加 ≤ 2 dB(A)，都按内侧麦克风判断。耳膜处的数值供参考。</div>
+        </div>
+      </div>
+      <div class="colm" style="width:300px; flex:none">
+        <div class="card"><div class="card-head"><h2>保护测试</h2><span class="hint">没有变化</span></div></div>
+        <div class="card"><div class="card-head"><h2>导出</h2><span class="hint">没有变化</span></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ㉖ English, smallest window -->
+<div class="cell">
+  <div class="caption">㉖ 英文，最小窗口（1024 × 720）：检查文字放不放得下</div>
+  <div class="win narrow" data-step="2" data-title="Measure" data-lang="en">
+    <div class="shade"><div class="dialog" style="width:860px">
+      <h2>Import measurement files</h2>
+      <p>Frequency responses (CSV, TXT, FRD) and two-channel recordings (WAV). The originals stay as they are; the project keeps a copy.</p>
+      <table class="import">
+        <tr><th>File</th><th>Content</th><th>Use as</th><th>Fitting</th><th>Check</th></tr>
+        <tr><td>S1.csv</td><td><span class="pick">Real, imaginary ▾</span></td><td><span class="pick">Secondary path ▾</span></td><td><span class="pick">1 ▾</span></td><td><span class="y">✓</span> 20 Hz–20 kHz</td></tr>
+        <tr><td>noise_fit1.wav</td><td>Recording · 48 kHz · 15 s</td><td><span class="pick">Primary path ▾</span></td><td><span class="pick">1 ▾</span></td><td><span class="y">✓</span> Coherence 0.97</td></tr>
+        <tr><td>worn_1.txt</td><td><span class="pick">Level (dB) ▾</span></td><td><span class="pick">Passive isolation ▾</span></td><td><span class="pick">1 ▾</span></td><td><span class="w">!</span> Replaces a measurement</td></tr>
+        <tr class="sel"><td>S2.frd</td><td><span class="pick">Level (dB) ▾</span></td><td><span class="pick">Secondary path ▾</span></td><td><span class="pick">2 ▾</span></td><td><span class="x">✕</span> No phase, cannot be used</td></tr>
+      </table>
+      <div class="hint">The secondary and the primary path need phase and have to come from the same fitting. Channels of a recording: for the primary path, left is the outer and right the inner microphone; for the secondary path, left is the speaker signal and right the inner microphone.</div>
+      <div class="warnline">Measure the secondary path from the point where the chip plays the anti-noise, with its processing delay. Data of the speaker alone gives a wrong design that may howl.</div>
+      <div class="btns"><div class="btn secondary" style="margin-right:auto">Add files</div><div class="btn secondary">Cancel</div><div class="btn primary">Import 3 files</div></div>
+    </div></div>
+  </div>
+</div>
+
+<!-- Texts -->
+<div class="cell">
+  <div class="caption">其他新文字</div>
+  <div class="note"><table class="texts">
+    <tr><th>什么时候出现</th><th>文字</th></tr>
+    <tr><td>macOS 第一次用声卡，系统询问</td><td>用来录人工耳麦克风的声音，测量耳膜处的声级。</td></tr>
+    <tr><td>没有给麦克风权限</td><td>没有麦克风权限，录不到人工耳。请在系统设置里允许 OpenANC Designer 使用麦克风。</td></tr>
+    <tr><td>没有信号</td><td>人工耳麦克风没有声音。请检查接线、供电和声卡的输入。</td></tr>
+    <tr><td>过载</td><td>人工耳麦克风过载了。请调小声卡的输入增益，再重测。之前测的“开放耳”和“被动隔音”也要重测。</td></tr>
+    <tr><td>环境太吵</td><td>外部噪声不够响，被环境声盖住了一部分。请调大音箱，再重测。之前测的“开放耳”和“被动隔音”也要重测。</td></tr>
+    <tr><td>声卡拔掉了</td><td>声卡断开了。请接好再重测。</td></tr>
+    <tr><td>校准时声音不对</td><td>没有听到 1 kHz 的校准音。请检查声校准器有没有打开、套好。</td></tr>
+    <tr><td>没有校准过，图的标题</td><td>被动隔音 · 耳膜处的声级（dBFS）</td></tr>
+    <tr><td>没有接声卡，测量设置里</td><td>人工耳麦克风：未接入　外部音箱：系统默认输出</td></tr>
+    <tr><td>导入的频率范围不够</td><td>要从 20 Hz 到 20 kHz，这个文件只有 100 Hz–10 kHz</td></tr>
+    <tr><td>文件读不懂</td><td>读不出频率和数值</td></tr>
+  </table></div>
+</div>
+
+</body>
+</html>
