@@ -175,7 +175,7 @@ class Device(unittest.TestCase):
             text = subprocess.run([DESIGNER, "howl", str(wav)], check=True, stdout=subprocess.PIPE, text=True).stdout
             return stopped, *map(int, re.findall(r"(\d+) ms", text))
         self.assertEqual(howl("quiet"), (False, 0, 0))
-        self.assertEqual(howl("blocked", "outer 0"), (True, 0, 0))         # only the inner microphone hears the noise
+        self.assertEqual(howl("blocked", "outer 0"), (False, 0, 0))        # the feedback goes on: that does no harm
         stopped, longest, falls = howl("cupped", "outer 100", "speaker 500")
         self.assertTrue(stopped)
         self.assertTrue(20 <= falls <= longest <= 100, (longest, falls))

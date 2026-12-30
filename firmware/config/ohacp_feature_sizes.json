@@ -5,36 +5,36 @@
       "compiler": "arm-none-eabi-gcc 15.2.1",
       "base": {
         "pcm0_aes0_caps0": {
-          "code": 18823,
-          "ram": 4232
+          "code": 18827,
+          "ram": 4272
         },
         "pcm0_aes0_caps1": {
-          "code": 18355,
-          "ram": 4232
+          "code": 18339,
+          "ram": 4272
         },
         "pcm0_aes1_caps0": {
-          "code": 18171,
-          "ram": 4248
+          "code": 18175,
+          "ram": 4288
         },
         "pcm0_aes1_caps1": {
-          "code": 17703,
-          "ram": 4248
+          "code": 17687,
+          "ram": 4288
         },
         "pcm1_aes0_caps0": {
-          "code": 19761,
-          "ram": 4608
+          "code": 19877,
+          "ram": 4648
         },
         "pcm1_aes0_caps1": {
-          "code": 19293,
-          "ram": 4608
+          "code": 19389,
+          "ram": 4648
         },
         "pcm1_aes1_caps0": {
-          "code": 19109,
-          "ram": 4624
+          "code": 19225,
+          "ram": 4664
         },
         "pcm1_aes1_caps1": {
-          "code": 18641,
-          "ram": 4624
+          "code": 18737,
+          "ram": 4664
         }
       },
       "steps": {
@@ -60,16 +60,16 @@
           "ram_per_unit": 1.0
         },
         "archive": {
-          "code": 10470,
+          "code": 10522,
           "ram_fixed": 1208,
           "ram_per_unit": 9.0
         },
         "auto_capture": {
-          "code": 684,
+          "code": 920,
           "ram": 48
         },
         "call_number": {
-          "code": 1068,
+          "code": 1064,
           "ram": 152
         },
         "noise_control": {
@@ -81,7 +81,7 @@
           "ram": 8
         },
         "recording_notice": {
-          "code": 3132,
+          "code": 3160,
           "ram": 1184
         },
         "uplink_nr": {
@@ -89,53 +89,53 @@
           "ram": 4048
         },
         "anc": {
-          "code": 1732,
-          "ram": 536
+          "code": 1864,
+          "ram": 544
         },
         "tws": {
-          "code": 6668,
+          "code": 6880,
           "ram": 224
         }
       },
       "all": {
-        "code": 59705,
-        "ram": 33792
+        "code": 60477,
+        "ram": 33840
       }
     },
     "cortex-m4": {
       "compiler": "arm-none-eabi-gcc 15.2.1",
       "base": {
         "pcm0_aes0_caps0": {
-          "code": 17267,
-          "ram": 4232
+          "code": 17319,
+          "ram": 4272
         },
         "pcm0_aes0_caps1": {
-          "code": 16815,
-          "ram": 4232
+          "code": 16847,
+          "ram": 4272
         },
         "pcm0_aes1_caps0": {
-          "code": 16535,
-          "ram": 4248
+          "code": 16587,
+          "ram": 4288
         },
         "pcm0_aes1_caps1": {
-          "code": 16083,
-          "ram": 4248
+          "code": 16115,
+          "ram": 4288
         },
         "pcm1_aes0_caps0": {
-          "code": 18177,
-          "ram": 4608
+          "code": 18305,
+          "ram": 4648
         },
         "pcm1_aes0_caps1": {
-          "code": 17725,
-          "ram": 4608
+          "code": 17833,
+          "ram": 4648
         },
         "pcm1_aes1_caps0": {
-          "code": 17445,
-          "ram": 4624
+          "code": 17573,
+          "ram": 4664
         },
         "pcm1_aes1_caps1": {
-          "code": 16993,
-          "ram": 4624
+          "code": 17101,
+          "ram": 4664
         }
       },
       "steps": {
@@ -144,7 +144,7 @@
           "ram": 3504
         },
         "rate_adapt": {
-          "code": 728,
+          "code": 720,
           "ram": 0
         },
         "time_anchor": {
@@ -161,12 +161,12 @@
           "ram_per_unit": 1.0
         },
         "archive": {
-          "code": 9922,
+          "code": 9958,
           "ram_fixed": 1208,
           "ram_per_unit": 9.0
         },
         "auto_capture": {
-          "code": 696,
+          "code": 920,
           "ram": 48
         },
         "call_number": {
@@ -174,7 +174,7 @@
           "ram": 152
         },
         "noise_control": {
-          "code": 1148,
+          "code": 1152,
           "ram": 8
         },
         "settings": {
@@ -182,61 +182,61 @@
           "ram": 8
         },
         "recording_notice": {
-          "code": 2976,
+          "code": 2992,
           "ram": 1184
         },
         "uplink_nr": {
-          "code": 3136,
+          "code": 3120,
           "ram": 4048
         },
         "anc": {
-          "code": 1424,
-          "ram": 536
+          "code": 1504,
+          "ram": 544
         },
         "tws": {
-          "code": 6304,
+          "code": 6480,
           "ram": 224
         }
       },
       "all": {
-        "code": 55853,
-        "ram": 33792
+        "code": 56493,
+        "ram": 33840
       }
     },
     "rv32imc": {
       "compiler": "riscv-none-elf-gcc 15.2.0",
       "base": {
         "pcm0_aes0_caps0": {
-          "code": 20208,
-          "ram": 4240
+          "code": 20276,
+          "ram": 4280
         },
         "pcm0_aes0_caps1": {
-          "code": 19748,
-          "ram": 4240
+          "code": 19798,
+          "ram": 4280
         },
         "pcm0_aes1_caps0": {
-          "code": 19426,
-          "ram": 4256
+          "code": 19494,
+          "ram": 4296
         },
         "pcm0_aes1_caps1": {
-          "code": 18966,
-          "ram": 4256
+          "code": 19016,
+          "ram": 4296
         },
         "pcm1_aes0_caps0": {
-          "code": 21422,
-          "ram": 4624
+          "code": 21554,
+          "ram": 4664
         },
         "pcm1_aes0_caps1": {
-          "code": 20960,
-          "ram": 4624
+          "code": 21078,
+          "ram": 4664
         },
         "pcm1_aes1_caps0": {
-          "code": 20640,
-          "ram": 4640
+          "code": 20774,
+          "ram": 4680
         },
         "pcm1_aes1_caps1": {
-          "code": 20180,
-          "ram": 4640
+          "code": 20298,
+          "ram": 4680
         }
       },
       "steps": {
@@ -245,7 +245,7 @@
           "ram": 3504
         },
         "rate_adapt": {
-          "code": 806,
+          "code": 808,
           "ram": 0
         },
         "time_anchor": {
@@ -253,55 +253,55 @@
           "ram": 0
         },
         "multi_session": {
-          "code": 196,
+          "code": 194,
           "ram": 232
         },
         "spool": {
-          "code": 9766,
+          "code": 9762,
           "ram_fixed": 1076,
           "ram_per_unit": 1.0
         },
         "archive": {
-          "code": 11932,
+          "code": 11974,
           "ram_fixed": 1208,
           "ram_per_unit": 9.0
         },
         "auto_capture": {
-          "code": 774,
+          "code": 1024,
           "ram": 52
         },
         "call_number": {
-          "code": 1048,
+          "code": 1052,
           "ram": 152
         },
         "noise_control": {
-          "code": 1392,
+          "code": 1394,
           "ram": 8
         },
         "settings": {
-          "code": 2250,
+          "code": 2246,
           "ram": 8
         },
         "recording_notice": {
-          "code": 3614,
+          "code": 3628,
           "ram": 1184
         },
         "uplink_nr": {
-          "code": 4422,
+          "code": 4420,
           "ram": 4048
         },
         "anc": {
-          "code": 1854,
-          "ram": 536
+          "code": 1940,
+          "ram": 544
         },
         "tws": {
-          "code": 7356,
+          "code": 7604,
           "ram": 224
         }
       },
       "all": {
-        "code": 67342,
-        "ram": 33816
+        "code": 68110,
+        "ram": 33864
       }
     }
   }

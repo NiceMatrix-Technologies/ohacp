@@ -12,6 +12,7 @@
 #define SAMPLE_MAX   (1 << 22)  /* internal headroom of a filter path */
 #define WORSE_Q12    27213      /* 20 dB of power in log2 Q12 */
 #define WORSE_WINS   5u         /* 50 ms worse than at the start: unstable */
+#define LOUD_SHIFT   6          /* only while the output is above its limit - 18 dB (power / 64) */
 #define SAT_WINS     3u         /* 30 ms of >10 % limited samples: unstable */
 #define RAIL         32767
 
@@ -90,6 +91,7 @@ static void take_next(ohacp_anc_t *a)
     a->sat = 0;
     a->e_ref = 0;
     a->e_err = 0;
+    a->e_out = 0;
     a->ref_rail = 0;
     a->err_rail = 0;
     a->ratio_known = 0u;
@@ -107,6 +109,8 @@ static void stop(ohacp_anc_t *a, uint8_t reason)
 static void evaluate(ohacp_anc_t *a)
 {
     int32_t ratio = ohacp_dsp_log2_q12(a->e_err + 1u) - ohacp_dsp_log2_q12(a->e_ref + 1u);
+    const uint64_t lim = a->p != NULL && a->p->out_limit > 0 ? (uint64_t)a->p->out_limit : 1u;
+    const int loud = (a->e_out << LOUD_SHIFT) >= lim * lim * a->win;
     if (a->ref_rail > a->win / 2u || a->err_rail > a->win / 2u) {
         stop(a, OHACP_ANC_ST_MIC);
     }
@@ -121,7 +125,7 @@ static void evaluate(ohacp_anc_t *a)
             a->ratio_known = 1u;
         }
     } else if (a->ratio_known) {
-        a->worse = ratio > a->ratio0_q12 + WORSE_Q12 ? (uint8_t)(a->worse + 1u) : 0u;
+        a->worse = loud && ratio > a->ratio0_q12 + WORSE_Q12 ? (uint8_t)(a->worse + 1u) : 0u;
         if (a->worse >= WORSE_WINS) {
             stop(a, OHACP_ANC_ST_UNSTABLE);
         }
@@ -130,6 +134,7 @@ static void evaluate(ohacp_anc_t *a)
     a->sat = 0;
     a->e_ref = 0;
     a->e_err = 0;
+    a->e_out = 0;
     a->ref_rail = 0;
     a->err_rail = 0;
 }
@@ -168,6 +173,7 @@ int16_t ohacp_anc_process(ohacp_anc_t *a, int16_t ref, int16_t err, int16_t musi
     if (!a->stopped && !a->change) { /* protection runs while the parameters are in effect */
         a->e_ref += (uint64_t)((int32_t)ref * ref);
         a->e_err += (uint64_t)((int32_t)err * err);
+        a->e_out += (uint64_t)((int64_t)y * y);
         a->ref_rail += (ref >= RAIL || ref <= -RAIL) ? 1u : 0u;
         a->err_rail += (err >= RAIL || err <= -RAIL) ? 1u : 0u;
         if (++a->n >= a->win) {

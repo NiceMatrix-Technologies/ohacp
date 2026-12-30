@@ -17,7 +17,9 @@
  * Protection (latched until the next ohacp_anc_select with parameters; the output fades out):
  *  - the output keeps hitting its limit (OHACP_ANC_ST_UNSTABLE);
  *  - the error microphone gets much louder relative to the reference than when the parameters
- *    took effect: the loop makes things worse or howls (OHACP_ANC_ST_UNSTABLE);
+ *    took effect, while the output is not far below its limit: the loop makes things worse or howls
+ *    (OHACP_ANC_ST_UNSTABLE). A weak output cannot be the cause: then the place got quiet and only the
+ *    noise of the microphones is left, or the wearer speaks or walks;
  *  - a microphone is stuck at full scale (OHACP_ANC_ST_MIC).
  * Every start, stop and parameter change ramps over 20 ms. The parameters are compiled into the
  * firmware; they are never received over the air.
@@ -66,7 +68,7 @@ typedef struct {
     ohacp_biquad_state_t ff[OHACP_ANC_BIQUADS], fb[OHACP_ANC_BIQUADS], mus[OHACP_ANC_BIQUADS];
     /* monitor (one window = 10 ms) */
     uint32_t win, n, sat;
-    uint64_t e_ref, e_err;
+    uint64_t e_ref, e_err, e_out;
     uint32_t ref_rail, err_rail;
     int32_t ratio0_q12;                     /* log2(err/ref) after the parameters took effect */
     uint8_t ratio_known, settle, worse, saturated;

@@ -37,8 +37,9 @@ class Selection(unittest.TestCase):
         want = {
             "nano": {"multi_session"},  # one configuration per recording (ADR-0011): rate_adapt does not fit
             "lite": {"queue", "rate_adapt", "time_anchor", "multi_session", "spool"},
+            # settings would need 0.6 KiB more code
             "standard": {"queue", "rate_adapt", "time_anchor", "multi_session", "spool", "archive", "auto_capture",
-                         "call_number", "noise_control", "settings"},
+                         "call_number", "noise_control"},
             "pro": {"queue", "rate_adapt", "time_anchor", "multi_session", "spool", "archive", "auto_capture",
                     "call_number", "noise_control", "settings", "recording_notice", "uplink_nr"},
         }

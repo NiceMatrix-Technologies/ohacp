@@ -205,6 +205,34 @@ static void test_protection(void)
     CHECK(r.max_out <= 30000);
 }
 
+/* Switched on in loud noise that the earphone keeps out well; then the place gets quiet and only the noise of the
+ * microphones is left, and then the wearer speaks: the inner microphone is much louder relative to the outer one
+ * than at the start, without the loop having a part in it. */
+static void test_quiet_place(void)
+{
+    ohacp_anc_params_t p = ff_params(0.05);
+    unsigned seed;
+    for (seed = 1; seed <= 20u; seed++) {
+        uint32_t v = seed, t;
+        ohacp_anc_init(&anc, RATE);
+        ohacp_anc_select(&anc, &p);
+        for (t = 0; t < 3u * RATE; t++) {
+            int32_t w, own;
+            v = v * 1664525u + 1013904223u;
+            w = (int32_t)(v >> 16) - 32768; /* white, full scale */
+            own = (int32_t)(v >> 8 & 0xFFu) / 32 - 4;
+            if (t < RATE) {
+                (void)ohacp_anc_process(&anc, (int16_t)(w / 4), (int16_t)(w / 100), 0);
+            } else if (t < 2u * RATE) {
+                (void)ohacp_anc_process(&anc, (int16_t)own, (int16_t)-own, 0);
+            } else {
+                (void)ohacp_anc_process(&anc, (int16_t)(w / 100), (int16_t)(w / 8), 0);
+            }
+        }
+        CHECK(ohacp_anc_status(&anc) == OHACP_ANC_ST_ACTIVE);
+    }
+}
+
 static void test_transparency(void)
 {
     ohacp_anc_params_t p;
@@ -283,6 +311,7 @@ int main(void)
     test_ramp_and_switch();
     test_feedback_and_music();
     test_protection();
+    test_quiet_place();
     test_transparency();
     return ohacp_test_report("dsp_anc");
 }
